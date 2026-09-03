@@ -21,7 +21,10 @@ export enum Message {
     BLOCKED_USER = "You have been blocked, contact restaurant!",
     WRONG_PASSWORD = "Wrong password, please try again!",
     NOT_AUTHENTICATED = "You are not authenticated, please login first!",
-    GOOGLE_AUTH_FAILED = "Google authentication failed, please try again!"
+    GOOGLE_AUTH_FAILED = "Google authentication failed, please try again!",
+
+    NO_VARIANTS = "Product requires at least one size/color variant!",
+    OUT_OF_STOCK = "Selected size/color is out of stock!",
 }
 
 class Errors extends Error {

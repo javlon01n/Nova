@@ -1,110 +1,104 @@
 .users-container {
   position: relative;
-  width: auto;
+  width: 100%;
   height: auto;
-  min-width: 100%;
   min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(-45deg, #110303bf, #e37813, #011c1aba, #968383);
 }
 
 .users-container a {
   text-decoration: none;
-  color: #000000;
-}
-
-.users-container .nav-item a {
-  color: #e3c08d;
-}
-
-.users-container .nav-item a.disabled {
-  color: #898071;
-}
-
-.users-container .navigation-menu {
-  position: absolute;
-  z-index: 10000;
-  top: 1%;
-  color: #efefee;
-  font-size: 40px;
-  font-family: monospace;
 }
 
 .users-container .users-frame {
   position: relative;
-  padding-bottom: 80px;
   width: 100%;
   height: auto;
-
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.users-container .users-frame .board {
+.users-container .board {
   position: relative;
-  margin-top: 100px;
-  width: 1320px;
-  height: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.users-container .board .dishes-table {
-  position: relative;
+  margin-top: 40px;
   width: 100%;
-  height: auto;
-  margin-top: 30px;
+  max-width: 1300px;
+  padding: 0 24px 80px;
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
 
-.users-container .board .user-table {
-  position: relative;
-  width: 85%;
-  height: auto;
-  margin-top: 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
 
-.users-container .header-name {
-  font-family: "Source Serif Pro";
-  font-style: normal;
-  font-weight: 400;
+.users-container .page-title {
+  margin: 4px 0 0;
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
   font-size: 30px;
-  line-height: 25px;
-  color: #ffffff;
+  color: var(--ink);
 }
 
-.users-container select:focus {
-  min-width: 90%;
-  width: auto;
+.users-container .table-panel {
+  padding: 8px 24px 20px;
+  overflow-x: auto;
+}
+
+.users-container .table {
+  margin-bottom: 0;
+  border-color: var(--line);
+}
+
+.users-container .table thead th {
+  border-bottom: 2px solid var(--line);
+  border-top: none;
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 18px;
+  padding-bottom: 14px;
+}
+
+.users-container .table td {
+  border-color: var(--line);
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.users-container .table td.cell-name {
+  font-weight: 700;
+  text-align: left;
+}
+
+.users-container .table td,
+.users-container .table th {
+  text-align: center;
+  vertical-align: middle;
 }
 
 .users-container .spec-select {
   position: relative;
-  padding: 0px 7px;
-  /*width: 100%;*/
-  height: 27px;
-  background: #ffffff;
-  border: 1px solid #dddddd;
-  border-radius: 8px;
-  font-family: "GT Walsheim Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 26px;
-  color: #4f547b;
+  padding: 5px 10px;
+  height: 30px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-family: "Poppins", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
-.users-container table td,
-table th {
+.users-container .empty-state {
+  padding: 60px 0;
   text-align: center;
-  vertical-align: middle;
+  font-family: "Poppins", sans-serif;
+  color: var(--muted);
+  font-size: 15px;
 }

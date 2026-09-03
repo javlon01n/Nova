@@ -1,6 +1,7 @@
 import { ObjectId } from "mongoose";
 import { OrderStatus } from "../enums/order.enum";
 import { Product } from "./product";
+import { ProductSize } from "../enums/product.enum";
 
 export interface OrderItem {
     _id: ObjectId;
@@ -8,6 +9,8 @@ export interface OrderItem {
     itemPrice: number;
     orderId: ObjectId;
     productId: ObjectId;
+    productSize: ProductSize;
+    productColor: string;
     itemStatus?: OrderStatus;
     itemCancelReason?: string;
     createdAt: Date;
@@ -31,6 +34,8 @@ export interface OrderItemInput {
     itemQuantity: number;
     itemPrice: number;
     productId: ObjectId;
+    productSize: ProductSize;
+    productColor: string;
     orderId?: ObjectId;
 }
 

@@ -1,242 +1,323 @@
 .products-container {
   position: relative;
-  width: auto;
+  width: 100%;
   height: auto;
   min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(-45deg, #110303bf, #e37813, #011c1aba, #968383);
 }
 
 .products-container a {
   text-decoration: none;
-  color: #000000;
-}
-
-.products-container .nav-item a {
-  color: #e3c08d;
-}
-
-.products-container .nav-item a.disabled {
-  color: #898071;
-}
-
-.products-container .navigation-menu {
-  position: absolute;
-  z-index: 10000;
-  top: 1%;
-  color: #efefee;
-  font-size: 40px;
-  font-family: monospace;
 }
 
 .products-container .restaurant-menu-frame {
   position: relative;
-  padding-bottom: 80px;
   width: 100%;
-  height: auto;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.products-container .restaurant-menu-frame .board {
-  position: relative;
-  margin-top: 100px;
-  width: 1320px;
   height: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.products-container .board .dishes-table {
+.products-container .board {
   position: relative;
+  margin-top: 40px;
   width: 100%;
-  height: auto;
-  margin-top: 30px;
+  max-width: 1300px;
+  padding: 0 24px 80px;
   display: flex;
   flex-direction: column;
-  align-items: center;
 }
 
-.products-container .board .dish-container {
-  position: relative;
-  margin-top: 20px;
-  width: 100%;
-  height: auto;
+.products-container .page-title {
+  margin: 4px 0 0;
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+  color: var(--ink);
+}
 
-  /* TODO: UNCOMMENT */
+.products-container .page-title.small {
+  font-size: 22px;
+}
+
+/* ===================== TABLE ===================== */
+
+.products-container .table-panel {
+  padding: 8px 24px 20px;
+  overflow-x: auto;
+}
+
+.products-container .table {
+  margin-bottom: 0;
+  border-color: var(--line);
+}
+
+.products-container .table thead th {
+  border-bottom: 2px solid var(--line);
+  border-top: none;
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 18px;
+  padding-bottom: 14px;
+}
+
+.products-container .table td {
+  border-color: var(--line);
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.products-container .table td.cell-name {
+  font-weight: 700;
+  text-align: left;
+}
+
+.products-container .table td.cell-price {
+  font-weight: 700;
+  color: var(--blue-700);
+}
+
+.products-container .table td,
+.products-container .table th {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.products-container .collection-pill {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--blue-50);
+  color: var(--blue-600);
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.products-container .empty-state {
+  padding: 40px 0 30px;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.products-container .variant-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.products-container .variant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--blue-50);
+  border: 1px solid var(--line);
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.products-container .chip-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+
+.products-container .spec-select {
+  position: relative;
+  padding: 5px 10px;
+  height: 30px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-family: "Poppins", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ===================== CREATE PRODUCT FORM ===================== */
+
+.products-container .dish-container {
+  position: relative;
+  margin-top: 24px;
+  width: 100%;
+  padding: 32px 36px 36px;
   display: none;
   flex-direction: column;
+}
+
+.products-container .form-head {
+  margin-bottom: 22px;
+}
+
+.products-container .field {
+  position: relative;
+  margin-top: 18px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.products-container .field:first-of-type {
+  margin-top: 0;
+}
+
+.products-container .field label {
+  margin-bottom: 8px;
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.products-container .field input[type="text"],
+.products-container .field input[type="number"],
+.products-container .field textarea,
+.products-container .field select {
+  width: 100%;
+  padding: 0 16px;
+  height: 48px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border-radius: var(--r-sm);
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.products-container .field textarea {
+  height: 120px;
+  padding: 14px 16px;
+  resize: vertical;
+}
+
+.products-container .field input:focus,
+.products-container .field textarea:focus,
+.products-container .field select:focus {
+  border-color: var(--blue-400);
+  background: var(--paper);
+}
+
+.products-container .field-row {
+  display: flex;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.products-container .field-row .field {
+  flex: 1;
+  margin-top: 0;
+}
+
+/* ===================== VARIANT BUILDER ===================== */
+
+.products-container .variant-builder .variant-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.products-container .variant-builder .variant-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 56px 100px 40px;
+  gap: 10px;
   align-items: center;
 }
 
-.products-container .new-dish-txt {
-  font-family: "Source Serif Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 30px;
-  line-height: 25px;
-  color: #ffffff;
+.products-container .variant-builder .variant-row select,
+.products-container .variant-builder .variant-row input[type="text"],
+.products-container .variant-builder .variant-row input[type="number"] {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border-radius: var(--r-sm);
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  color: var(--ink);
+  outline: none;
 }
 
-.products-container .long-input {
-  position: relative;
-  margin-top: 25px;
-  width: 100%;
-  height: auto;
-  display: flex;
-  flex-direction: column;
+.products-container .variant-builder .variant-row select:focus,
+.products-container .variant-builder .variant-row input:focus {
+  border-color: var(--blue-400);
+  background: var(--paper);
 }
 
-.products-container .long-input label {
-  font-family: "Source Serif Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 25px;
-  color: #ffffff;
+.products-container .variant-builder .variant-row input[type="color"] {
+  width: 56px;
+  height: 44px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  background: var(--paper-2);
 }
 
-.products-container .long-input input {
-  position: relative;
-  margin-top: 10px;
-  padding-left: 20px;
-  width: 100%;
-  height: 54px;
+.products-container .variant-builder .variant-remove {
+  width: 40px;
+  height: 44px;
   border: none;
-  background: #f7f7f7;
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  border-radius: 5px;
-  font-family: "GT Walsheim Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 26px;
-  color: #4f547b;
+  border-radius: var(--r-sm);
+  background: var(--pink-100);
+  color: var(--red-500);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s;
 }
 
-.products-container .long-input textarea {
-  position: relative;
-  margin-top: 10px;
-  padding: 20px;
-  width: 100%;
-  height: 200px;
-  border: none;
-  background: #f7f7f7;
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  border-radius: 5px;
-  font-family: "GT Walsheim Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 26px;
-  color: #4f547b;
+.products-container .variant-builder .variant-remove:hover {
+  background: #ffd0dc;
 }
 
-.products-container .half-input select {
-  position: relative;
-  margin-top: 10px;
-  padding: 0px 20px;
-  width: 100%;
-  height: 55px;
-  display: flex;
-  border: none;
-  background: #f7f7f7;
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  border-radius: 5px;
-  font-family: "GT Walsheim Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 26px;
-  color: #4f547b;
+.products-container .variant-builder #add-variant-btn {
+  margin-top: 12px;
 }
 
-.products-container select:focus {
-  min-width: 100%;
-  width: auto;
-}
-
-.products-container .long-input select {
-  position: relative;
-  margin-top: 10px;
-  padding: 0px 20px;
-  width: 100%;
-  height: 55px;
-  display: flex;
-  border: none;
-  background: #f7f7f7;
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  border-radius: 5px;
-  font-family: "GT Walsheim Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 26px;
-  color: #4f547b;
-}
-
-.products-container .dish-container .half-input-frame {
-  position: relative;
-  margin-top: 25px;
-  width: 100%;
-  height: auto;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-}
-
-.products-container .half-input-frame .half-input {
-  position: relative;
-  width: 49%;
-  height: auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.products-container .half-input label {
-  font-family: "Source Serif Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 25px;
-  color: #ffffff;
-}
-
-.products-container .half-input input {
-  position: relative;
-  margin-top: 10px;
-  padding-left: 20px;
-  width: 100%;
-  height: 54px;
-  border: none;
-  background: #f7f7f7;
-  box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
-  border-radius: 5px;
-}
+/* ===================== IMAGES ===================== */
 
 .products-container .media-frame {
-  position: relative;
-  margin-top: 10px;
+  margin-top: 6px;
   width: 100%;
-  height: 250px;
+  height: 200px;
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  gap: 12px;
 }
 
 .products-container .media-frame .upload-img-box {
   position: relative;
-  width: 19%;
+  flex: 1;
   height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
+  border: 1.5px dashed var(--line);
+  background: var(--paper-2);
+  overflow: hidden;
   cursor: pointer;
 }
 
@@ -244,124 +325,49 @@
   position: relative;
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
-  border-radius: 10px;
-}
-
-.products-container .img-frame {
-  position: relative;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.products-container .img-frame label {
-  margin-top: 30px;
-  font-family: "Source Serif Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 25px;
-  color: #ffffff;
 }
 
 .products-container #file {
   opacity: 0;
   border: none;
-  border-radius: 10px;
-  background: grey;
+  background: transparent;
   position: absolute;
-  left: 0px;
+  left: 0;
   width: 100%;
-  top: 0px;
+  top: 0;
   height: 100%;
   cursor: pointer;
 }
 
 .products-container .operation-buttons {
-  margin-top: 20px;
+  margin-top: 28px;
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 14px;
   align-items: center;
 }
 
-.products-container .spec-select {
-  position: relative;
-  padding: 0px 7px;
-  height: 27px;
-  background: #ffffff;
-  border: 1px solid #dddddd;
-  border-radius: 8px;
-  font-family: "GT Walsheim Pro";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 26px;
-  color: #4f547b;
-}
+@media (max-width: 860px) {
+  .products-container .field-row {
+    flex-direction: column;
+    gap: 0;
+  }
 
-.products-container table td,
-table th {
-  text-align: center;
-  vertical-align: middle;
-}
+  .products-container .variant-builder .variant-row {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "size color" "hex stock" "remove remove";
+  }
 
-.products-container .switch {
-  position: relative;
-  display: inline-block;
-  width: 50px;
-  height: 20px;
-}
+  .products-container .media-frame {
+    flex-wrap: wrap;
+    height: auto;
+  }
 
-.products-container .switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.products-container .slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  -webkit-transition: 0.4s;
-  transition: 0.4s;
-}
-
-.products-container .slider:before {
-  position: absolute;
-  content: "";
-  height: 14px;
-  width: 14px;
-  left: 6px;
-  bottom: 3.5px;
-  background-color: white;
-  -webkit-transition: 0.4s;
-  transition: 0.4s;
-}
-
-.products-container input:checked + .slider {
-  background-color: #2196f3;
-}
-
-.products-container input:focus + .slider {
-  box-shadow: 0 0 1px #2196f3;
-}
-
-.products-container input:checked + .slider:before {
-  -webkit-transform: translateX(26px);
-  -ms-transform: translateX(26px);
-  transform: translateX(26px);
-}
-
-.products-container .slider.round {
-  border-radius: 34px;
-}
-
-.products-container .slider.round:before {
-  border-radius: 50%;
+  .products-container .media-frame .upload-img-box {
+    flex: 1 1 calc(33% - 8px);
+    height: 100px;
+  }
 }

@@ -4,55 +4,81 @@
 
 <body>
   <div class="products-container">
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link active" href="/admin/">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/product/all">Menu</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/user/all">Users</a>
-        </li>
-        <li
-          class="nav-item"
-          style="cursor: pointer"
-          onclick="return confirm('Do you want to logout?')"
-        >
-          <a class="nav-link" href="/admin/logout">Logout</a>
-        </li>
-      </ul>
+    <div class="admin-nav">
+      <a class="brand" href="/admin">
+        <span class="brand-mark">NOVA</span>
+        <span class="brand-tag">Admin</span>
+      </a>
+      <div class="links">
+        <a href="/admin/">Home</a>
+        <a href="/admin/product/all" class="active">Catalog</a>
+        <a href="/admin/user/all">Members</a>
+      </div>
+      <div class="links account-cluster">
+        <a href="/admin/logout" class="danger" onclick="return confirm('Do you want to logout?')">Logout</a>
+      </div>
     </div>
 
     <div class="restaurant-menu-frame">
       <div class="board">
-        <div class="dishes-table">
-          <span class="new-dish-txt" style="margin-bottom: 30px">
-            RESTAURANT MENU
-          </span>
+        <%
+          const inStockTotal = products.filter((p) => p.productLeftCount > 0).length;
+          const onSaleTotal = products.filter((p) => p.productOriginalPrice).length;
+        %>
+        <div class="page-banner">
+          <div class="page-banner-text">
+            <span class="eyebrow-lbl">Catalog</span>
+            <h1 class="page-title">Products</h1>
+          </div>
+          <div class="page-banner-stats">
+            <div class="mini-stat">
+              <span class="mini-num"><%= products.length %></span>
+              <span class="mini-label">Total</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-num"><%= inStockTotal %></span>
+              <span class="mini-label">In Stock</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-num"><%= onSaleTotal %></span>
+              <span class="mini-label">On Sale</span>
+            </div>
+          </div>
+          <button class="btn-pill accent" id="process-btn">+ New product</button>
+        </div>
+
+        <div class="panel table-panel">
           <table class="table table-bordered table-hover">
-            <thead class="thead-light">
-              <tr class="thead-light">
-                <th scope="col">T/r</th>
-                <th scope="col">Product Name</th>
-                <th scope="col">Product Type</th>
-                <th scope="col">Product Volume</th>
-                <th scope="col">Product Price</th>
-                <th scope="col">Product Left Count</th>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Product</th>
+                <th scope="col">Collection</th>
+                <th scope="col">Sizes / Colors</th>
+                <th scope="col">Price</th>
+                <th scope="col">Total Stock</th>
                 <th scope="col">Status</th>
               </tr>
             </thead>
             <!--  LOOP PRODUCTS: START  -->
-
+            <tbody>
             <% products.map((value, key)  => { %>
-            <tbody style="background: white">
+              <tr>
               <td><%= key +1 %></td>
-              <td><%=value.productName %></td>
-              <td><%=value.productCollection %></td>
-              <td><%=value.productCollection === 'DRINK' ? value.productVolume :
-                value.productSize%></td>
-              <td><%=value.productPrice  %></td>
+              <td class="cell-name"><%=value.productName %></td>
+              <td><span class="collection-pill"><%=value.productCollection %></span></td>
+              <td>
+                <div class="variant-chip-list">
+                  <% (value.productVariants || []).forEach((variant) => { %>
+                    <span class="variant-chip">
+                      <i class="chip-swatch" style="background:<%= variant.colorHex %>"></i>
+                      <%= variant.size %>/<%= variant.color %>
+                      <b>&times;<%= variant.stock %></b>
+                    </span>
+                  <% }) %>
+                </div>
+              </td>
+              <td class="cell-price">$<%=value.productPrice  %></td>
               <td><%=value.productLeftCount %></td>
               <td>
                 <select
@@ -64,117 +90,93 @@
                   <option value="DELETE" <%= value.productStatus === 'DELETE' ?  'selected': '' %> >DELETE</option>
                 </select>
               </td>
-            </tbody>
+              </tr>
             <% }) %>
-
+            </tbody>
           </table>
-          <div
-            class="long-input"
-            style="align-items: flex-end; margin-bottom: 25px"
-          >
-            <button class="btn btn-primary" id="process-btn">
-              New Product
-            </button>
-          </div>
+          <% if (!products.length) { %>
+          <div class="empty-state">No products yet — create the first one below.</div>
+          <% } %>
         </div>
+
         <form
-        onsubmit="return validateForm()"
+          onsubmit="return validateForm()"
           action="/admin/product/create"
           method="POST"
-          class="dish-container"
+          class="panel dish-container"
           enctype="multipart/form-data"
         >
-          <div class="long-input" style="display: flex; align-items: center">
-            <span class="new-dish-txt">NEW PRODUCT DETAIL</span>
+          <div class="form-head">
+            <span class="eyebrow-lbl">New product</span>
+            <h2 class="page-title small">Product detail</h2>
           </div>
-          <div class="login-input-frame">
-            <div class="long-input">
-              <label>Product Name</label>
-              <input
-                type="text"
-                placeholder="Name"
-                name="productName"
-                class="product-name"
-              />
-            </div>
+
+          <div class="field">
+            <label>Product name</label>
             <input
-              name="productStatus"
-              value="PAUSE"
-              class="product-status"
-              hidden
+              type="text"
+              placeholder="e.g. Classic Oxford Shirt"
+              name="productName"
+              class="product-name"
             />
           </div>
-          <div class="half-input-frame">
-            <div class="half-input">
-              <label>Product Price</label>
+          <input
+            name="productStatus"
+            value="PAUSE"
+            class="product-status"
+            hidden
+          />
+
+          <div class="field-row">
+            <div class="field">
+              <label>Price</label>
               <input
                 type="number"
-                placeholder="Price"
+                placeholder="39"
                 name="productPrice"
                 class="product-price"
               />
             </div>
-            <div class="half-input">
-              <label>Product Left Counts</label>
+            <div class="field">
+              <label>Original price (leave empty if not on sale)</label>
               <input
                 type="number"
-                placeholder="Counts"
-                name="productLeftCount"
-                class="product-left-count"
-              />
-            </div>
-          </div>
-          <div class="half-input-frame">
-            <div class="half-input">
-              <label>Original Price (leave empty if not on sale)</label>
-              <input
-                type="number"
-                placeholder="Original Price"
+                placeholder="59"
                 name="productOriginalPrice"
                 class="product-original-price"
               />
             </div>
           </div>
-          <div class="half-input-frame">
-            <div class="half-input">
-              <label>Product Type</label>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Collection</label>
               <select class="product-collection" name="productCollection">
-                <option value="DISH" selected>Dish</option>
-                <option value="SALAD">Salad</option>
-                <option value="DESSERT">Dessert</option>
-                <option value="DRINK">Drink</option>
-                <option value="OTHER">Other</option>
-              </select>
-            </div>
-
-            <div class="half-input" id="product-collection">
-              <label>Dish Volume</label>
-              <select class="product-size" name="productSize">
-                <option value="SMALL">Small</option>
-                <option value="NORMAL" selected>Normal</option>
-                <option value="LARGE">Large</option>
-                <option value="SET">Set</option>
-              </select>
-            </div>
-
-            <div class="half-input" id="product-volume" style="display: none">
-              <label>Drink Volume</label>
-              <select class="product-volume" name="productVolume">
-                <option value="0.5">0,5 liters</option>
-                <option value="1" selected>1 liters</option>
-                <option value="1.2">1,2 liters</option>
-                <option value="1.5">1,5 liters</option>
-                <option value="2">2 liters</option>
+                <option value="MAN" selected>Men</option>
+                <option value="WOMAN">Women</option>
+                <option value="KIDS">Kids</option>
+                <option value="NEW_ARRIVALS">New Arrivals</option>
+                <option value="SALE">Sale</option>
               </select>
             </div>
           </div>
-          <div class="long-input">
-            <label>Product Description</label>
+
+          <div class="field">
+            <label>Description</label>
             <textarea name="productDesc" class="product-desc"></textarea>
           </div>
 
-          <div class="img-frame">
-            <label>Product Images</label>
+          <div class="field variant-builder">
+            <label>Sizes &amp; colors</label>
+            <div class="variant-rows" id="variant-rows"></div>
+            <button type="button" class="btn-pill ghost" id="add-variant-btn">
+              + Add size / color
+            </button>
+            <input type="hidden" name="productVariants" id="productVariants" />
+          </div>
+
+          <div class="field">
+            <label>Product images</label>
             <div class="media-frame">
               <div class="upload-img-box">
                 <img src="/img/upload.svg" class="1" id="image-section-1" />
@@ -231,9 +233,9 @@
           </div>
 
           <div class="operation-buttons">
-            <button type="button" class="btn btn-danger" id="cancel-btn">Cancel</button>
-            <button type="submit" class="btn btn-primary" id="create-btn">
-              Create
+            <button type="button" class="btn-pill ghost" id="cancel-btn">Cancel</button>
+            <button type="submit" class="btn-pill primary" id="create-btn">
+              Create product
             </button>
           </div>
         </form>

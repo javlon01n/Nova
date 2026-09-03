@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { OrderStatus } from "../libs/enums/order.enum";
+import { ProductSize } from "../libs/enums/product.enum";
 
 const orderItemSchema = new Schema(
     {
@@ -21,6 +22,17 @@ const orderItemSchema = new Schema(
         productId: {
             type: Schema. Types. ObjectId,
             ref: "Product"
+        },
+
+        productSize: {
+            type: String,
+            enum: ProductSize,
+            required: true,
+        },
+
+        productColor: {
+            type: String,
+            required: true,
         },
 
         itemStatus: {

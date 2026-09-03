@@ -1,45 +1,53 @@
 <%- include('includes/header') %>
 
-<link rel="stylesheet" type="text/css" href="/css/login.css" />
+<link rel="stylesheet" type="text/css" href="/css/auth.css" />
 
 <body>
-  <form class="login-container" action="/admin/login" METHOD="POST">
-    <div class="login-frame">
-      <div class="login-top">
-        <span>Enter</span>
-        <div>Go back <a href="/admin" style="color: #6440fb">Home</a></div>
-        <p>
-          Not registered yet?
-          <a href="/admin/signup" style="color: #6440fb">Signup</a>
-        </p>
-      </div>
-      <div class="login-input-frame">
-        <div class="login-input-container">
-          <label>Restaurant *</label>
+  <div class="auth-page">
+    <div class="auth-stage">
+      <%- include('includes/nova-intro') %>
+    </div>
+
+    <div class="auth-panel">
+      <form class="auth-card" action="/admin/login" method="POST">
+        <span class="auth-eyebrow">NOVA · Admin</span>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Sign in to manage products, orders and members.</p>
+
+        <div class="auth-field">
+          <label>Admin nick *</label>
           <input
             type="text"
             name="memberNick"
             class="member-nick"
-            placeholder="Username"
+            placeholder="e.g. admin"
             value=""
             required
           />
         </div>
-        <div class="login-input-container">
+        <div class="auth-field">
           <label>Password *</label>
           <input
             type="password"
             name="memberPassword"
             class="member-password"
-            placeholder="Password"
+            placeholder="••••••••"
             value=""
             required
           />
         </div>
-      </div>
-      <button class="login-btn btn" name="login" type="submit">Login</button>
+
+        <button class="auth-submit" name="login" type="submit">Sign in</button>
+
+        <p class="auth-switch">
+          New store? <a href="/admin/signup">Create the admin account</a><br />
+          <a href="/admin">← Back to home</a>
+        </p>
+      </form>
     </div>
-  </form>
+  </div>
+
+  <script type="text/javascript" src="/js/nova-intro.js"></script>
 </body>
 
 <%- include('includes/footer') %>

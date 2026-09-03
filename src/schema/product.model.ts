@@ -1,5 +1,33 @@
-import mongoose, {Schema} from "mongoose";
-import { ProductCollection, ProductSize, ProductStatus, ProductVolume } from "../libs/enums/product.enum";
+import mongoose, { Schema } from "mongoose";
+import { ProductCollection, ProductSize, ProductStatus } from "../libs/enums/product.enum";
+
+const productVariantSchema = new Schema(
+    {
+        size: {
+            type: String,
+            enum: ProductSize,
+            required: true,
+        },
+
+        color: {
+            type: String,
+            required: true,
+        },
+
+        colorHex: {
+            type: String,
+            required: true,
+        },
+
+        stock: {
+            type: Number,
+            required: true,
+            default: 0,
+            min: 0,
+        },
+    },
+    { _id: false }
+);
 
 const productSchema = new Schema(
     {
@@ -21,35 +49,32 @@ const productSchema = new Schema(
         },
 
         productPrice: {
-            type: String,
+            type: Number,
             required: true,
         },
 
         productOriginalPrice: {
-            type: String,
+            type: Number,
+        },
+
+        productVariants: {
+            type: [productVariantSchema],
+            required: true,
+            validate: {
+                validator: (variants: unknown[]) => Array.isArray(variants) && variants.length > 0,
+                message: "Product requires at least one size/color variant",
+            },
         },
 
         productLeftCount: {
             type: Number,
             required: true,
-        },
-
-        productSize: {
-            type: String,
-            enum: ProductSize,
-            default: ProductSize.NORMAL,
-        },
-
-        productVolume: {
-            type: Number,
-            enum: ProductVolume,
-            default: ProductVolume.ONE,
+            default: 0,
         },
 
         productDesc: {
             type: String,
         },
-
 
         productImages: {
             type: [String],
@@ -60,13 +85,10 @@ const productSchema = new Schema(
             type: Number,
             default: 0,
         },
-
     },
-    { timestamps: true } //updatedAt, createdAt 
+    { timestamps: true } //updatedAt, createdAt
 );
 
-productSchema.index(
-    { productName: 1, productSize: 1, productVolume: 1 },
-    { unique: true}
-);
+productSchema.index({ productName: 1 }, { unique: true });
+
 export default mongoose.model("Product", productSchema);

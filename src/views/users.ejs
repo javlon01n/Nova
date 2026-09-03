@@ -5,80 +5,98 @@
 <body>
   <div class="users-container">
     <% if(!member) { %>
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link active" href="/admin/">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/signup">SignUp</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/login">Login</a>
-        </li>
-      </ul>
+    <div class="admin-nav">
+      <a class="brand" href="/admin">
+        <span class="brand-mark">NOVA</span>
+        <span class="brand-tag">Admin</span>
+      </a>
+      <div class="links">
+        <a href="/admin" class="active">Home</a>
+      </div>
+      <div class="links account-cluster">
+        <a href="/admin/signup">Signup</a>
+        <a href="/admin/login">Login</a>
+      </div>
     </div>
 
-    <div class="users-frame" style="color: #dddddd">
-      <div class="board" style="font-size: 40px">Please login first!</div>
+    <div class="users-frame">
+      <div class="empty-state">Please login first.</div>
     </div>
 
     <% } else { %>
-    <div class="navigation-menu">
-      <ul class="nav justify-content-center">
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link active" href="/admin/">Home</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/product/all">Menu</a>
-        </li>
-        <li class="nav-item" style="cursor: pointer">
-          <a class="nav-link" href="/admin/user/all">Users</a>
-        </li>
-        <li
-          class="nav-item"
-          style="cursor: pointer"
-          onclick="return confirm('Do you really want to logout?')"
-        >
-          <a class="nav-link" href="/admin/logout">Logout</a>
-        </li>
-      </ul>
+    <div class="admin-nav">
+      <a class="brand" href="/admin">
+        <span class="brand-mark">NOVA</span>
+        <span class="brand-tag">Admin</span>
+      </a>
+      <div class="links">
+        <a href="/admin/">Home</a>
+        <a href="/admin/product/all">Catalog</a>
+        <a href="/admin/user/all" class="active">Members</a>
+      </div>
+      <div class="links account-cluster">
+        <a href="/admin/logout" class="danger" onclick="return confirm('Do you really want to logout?')">Logout</a>
+      </div>
     </div>
 
     <div class="users-frame">
       <div class="board">
-        <div class="user-table">
-          <span class="header-name" style="margin-bottom: 30px"
-            >All Users List</span
-          >
+        <%
+          const activeTotal = users.filter((u) => u.memberStatus === 'ACTIVE').length;
+          const blockedTotal = users.filter((u) => u.memberStatus === 'BLOCK').length;
+        %>
+        <div class="page-banner">
+          <div class="page-banner-text">
+            <span class="eyebrow-lbl">Team</span>
+            <h1 class="page-title">Members</h1>
+          </div>
+          <div class="page-banner-stats">
+            <div class="mini-stat">
+              <span class="mini-num"><%= users.length %></span>
+              <span class="mini-label">Total</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-num"><%= activeTotal %></span>
+              <span class="mini-label">Active</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-num"><%= blockedTotal %></span>
+              <span class="mini-label">Blocked</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel table-panel">
           <table class="table table-hover table-sm">
-            <thead class="thead-light">
-              <tr class="thead-light">
-                <th scope="col">No</th>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
                 <th scope="col">Name</th>
                 <th scope="col">Phone</th>
                 <th scope="col">Status</th>
               </tr>
             </thead>
             <!--  LOOP PRODUCTS: START  -->
-
+            <tbody>
             <% users.map(function(value, index) { %>
-              <tbody style="background: white">
-              <td> <%= index +1 %></td>
-              <td><%= value.memberNick %></td>
+              <tr>
+              <td><%= index +1 %></td>
+              <td class="cell-name"><%= value.memberNick %></td>
               <td><%= value.memberPhone %></td>
-              <td style="width: 13%">
+              <td style="width: 15%">
                 <select class="spec-select member-status" id="<%= value._id%>" >
                   <option value="ACTIVE" <%= value.memberStatus === 'ACTIVE' ? 'selected': ''%> >ACTIVE</option>
                   <option value="BLOCK" <%= value.memberStatus === 'BLOCK' ? 'selected': ''%>>BLOCK</option>
                   <option value="DELETE" <%= value.memberStatus === 'DELETE' ? 'selected': ''  %>>DELETE</option>
                 </select>
               </td>
-            </tbody>
+              </tr>
             <% }) %>
-            
-            <!--  LOOP PRODUCTS: END  -->
+            </tbody>
           </table>
+          <% if (!users.length) { %>
+          <div class="empty-state">No members yet.</div>
+          <% } %>
         </div>
       </div>
     </div>

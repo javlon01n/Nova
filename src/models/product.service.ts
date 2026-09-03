@@ -1,18 +1,17 @@
 import { shapeIntoMongooseObjectId } from "../libs/config";
-import { ProductStatus } from "../libs/enums/product.enum";
+import { ProductSize, ProductStatus } from "../libs/enums/product.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import {
      Product,
-     ProductInput, 
-     ProductInquiry, 
-     ProductUpdateInput } 
+     ProductInput,
+     ProductInquiry,
+     ProductUpdateInput,
+     ProductVariant }
      from "../libs/types/product";
 import productModel from "../schema/product.model";
-import productController from '../controllers/product.controller';
 import { T } from "../libs/types/common";
 import { ObjectId } from "mongoose"
 import ViewService from './View.service';
-import { LoginInput } from '../libs/types/member';
 import { ViewInput } from "../libs/types/view";
 import { ViewGroup } from "../libs/enums/view.enum";
 
@@ -116,10 +115,17 @@ public async getAllProducts(): Promise<Product[]> {
 
 
 public async createNewProduct(input: ProductInput): Promise<Product> {
-    try { 
+    try {
+        if (!input.productVariants?.length)
+            throw new Errors(HttpCode.BAD_REQUEST, Message.NO_VARIANTS);
+
+        (input as ProductInput & { productLeftCount: number }).productLeftCount =
+            sumVariantStock(input.productVariants);
+
         return await this.productModel.create(input) as unknown as Product;
     }   catch (err) {
             console.error("Error, model:createNewProduct:", err);
+            if (err instanceof Errors) throw err;
             throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
         }
     }
@@ -129,8 +135,12 @@ public async updateChosenProduct(
     id: string,
     input: ProductUpdateInput
 ): Promise<Product> {
-    // stringni object idga o'tkazamiz 
+    // stringni object idga o'tkazamiz
     id = shapeIntoMongooseObjectId(id);
+    if (input.productVariants)
+        (input as ProductUpdateInput & { productLeftCount: number }).productLeftCount =
+            sumVariantStock(input.productVariants);
+
     const result = await this.productModel
     .findOneAndUpdate({ _id: id }, input, {new: true})
     .exec();
@@ -138,6 +148,37 @@ public async updateChosenProduct(
 
     return result as unknown as Product;
 }
+
+public async decrementVariantStock(
+    productId: ObjectId | string,
+    size: ProductSize,
+    color: string,
+    quantity: number
+): Promise<Product> {
+    const id = shapeIntoMongooseObjectId(productId);
+    const result = await this.productModel
+        .findOneAndUpdate(
+            {
+                _id: id,
+                productVariants: { $elemMatch: { size, color, stock: { $gte: quantity } } },
+            },
+            {
+                $inc: {
+                    "productVariants.$.stock": -quantity,
+                    productLeftCount: -quantity,
+                },
+            },
+            { new: true }
+        )
+        .exec();
+    if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.OUT_OF_STOCK);
+
+    return result as unknown as Product;
+}
+}
+
+function sumVariantStock(variants: ProductVariant[]): number {
+    return variants.reduce((sum, variant) => sum + Number(variant.stock || 0), 0);
 }
 
 export default ProductService;

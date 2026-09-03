@@ -1,15 +1,48 @@
 console.log("Products frontend javascript file");
 
+const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL"];
+
+function addVariantRow(size, color, colorHex, stock) {
+    const row = document.createElement("div");
+    row.className = "variant-row";
+
+    const sizeOptionsHtml = SIZE_OPTIONS.map((s) => `<option value="${s}">${s}</option>`).join("");
+    row.innerHTML = `
+      <select class="variant-size">${sizeOptionsHtml}</select>
+      <input type="text" class="variant-color" placeholder="Color name (e.g. Black)" />
+      <input type="color" class="variant-color-hex" />
+      <input type="number" class="variant-stock" placeholder="Stock" min="0" />
+      <button type="button" class="variant-remove">&times;</button>
+    `;
+
+    row.querySelector(".variant-size").value = size || "M";
+    row.querySelector(".variant-color").value = color || "";
+    row.querySelector(".variant-color-hex").value = colorHex || "#1a1a1a";
+    row.querySelector(".variant-stock").value = stock ?? 0;
+    row.querySelector(".variant-remove").addEventListener("click", () => row.remove());
+
+    document.getElementById("variant-rows").appendChild(row);
+}
+
+function collectVariants() {
+    const rows = document.querySelectorAll("#variant-rows .variant-row");
+    const variants = [];
+    rows.forEach((row) => {
+        variants.push({
+            size: row.querySelector(".variant-size").value,
+            color: row.querySelector(".variant-color").value.trim(),
+            colorHex: row.querySelector(".variant-color-hex").value,
+            stock: Number(row.querySelector(".variant-stock").value) || 0,
+        });
+    });
+    return variants;
+}
+
 $(function () {
-    $(".product-collection").on("change", () => {
-        const selectedValue = $(".product-collection").val();
-        if (selectedValue === "DRINK") {
-            $("#product-collection").hide();
-            $("#product-volume").show();
-        } else {
-            $("#product-volume").hide();
-            $("#product-collection").show();
-        }
+    addVariantRow("M", "Black", "#1a1a1a", 0);
+
+    $("#add-variant-btn").on("click", () => {
+        addVariantRow("M", "", "#1a1a1a", 0);
     });
 
     $("#process-btn").on("click", () => {
@@ -29,17 +62,17 @@ $(function () {
 
        try {
         const response = await axios.post(`/admin/product/${id}`, {
-           productStatus: productStatus, 
+           productStatus: productStatus,
         });
         console.log("response:", response);
         const result = response.data;
         if (result.data) {
             console.log("product updated!");
-            $(".new-product-status").blur();           
+            $(".new-product-status").blur();
         } else alert("product update failed!");
        } catch (err) {
         console.log(err);
-        alert("product update failed!")        
+        alert("product update failed!")
        }
     });
 });
@@ -47,22 +80,27 @@ $(function () {
 function validateForm() {
     const productName = $(".product-name").val(),
      productPrice = $(".product-price").val(),
-     productLeftCount = $(".product-left-count").val(),
      productCollection = $(".product-collection").val(),
      productDesc = $(".product-desc").val(),
      productStatus = $(".product-status").val();
 
-if (
-    productName === "" ||
-    productPrice === "" || 
-    productLeftCount === "" ||
-    productCollection === "" ||
-    productDesc === "" ||
-    productStatus === ""
-) {
-    alert("Please insert all details!");
-return false;
-} else return true;
+    const variants = collectVariants();
+
+    if (
+        productName === "" ||
+        productPrice === "" ||
+        productCollection === "" ||
+        productDesc === "" ||
+        productStatus === "" ||
+        variants.length === 0 ||
+        variants.some((v) => !v.color)
+    ) {
+        alert("Please insert all details, including at least one size/color variant!");
+        return false;
+    }
+
+    document.getElementById("productVariants").value = JSON.stringify(variants);
+    return true;
 }
 
 function previewFileHandler(input, order) {

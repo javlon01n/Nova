@@ -5,18 +5,21 @@ import { Order, OrderInquiry, OrderItem, OrderItemInput, OrderItemUpdateInput, O
 import { shapeIntoMongooseObjectId } from "../libs/config";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { ObjectId } from "mongoose";
-import MemberService from './Member.service';
+import MemberService from './member.service';
+import ProductService from './product.service';
 import { OrderStatus } from "../libs/enums/order.enum";
 
 class OrderService {
     private readonly orderModel;
     private readonly orderItemModel;
     private readonly memberService;
+    private readonly productService;
 
     constructor() {
         this.orderModel = OrderModel;
         this.orderItemModel = OrderItemModel;
         this.memberService = new MemberService();
+        this.productService = new ProductService();
     }
 
     public async createOrder(
@@ -30,6 +33,8 @@ class OrderService {
     const delivery = amount < 100 ? 5 : 0;
 
     try {
+        await this.reserveStock(input);
+
         const newOrder: Order = await this.orderModel.create({
             orderTotal: amount + delivery,
             orderDelivery: delivery,
@@ -43,7 +48,19 @@ class OrderService {
         return newOrder;
     } catch (err) {
         console.log("Error, model:createOrder:", err);
+        if (err instanceof Errors) throw err;
         throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+    }
+}
+
+private async reserveStock(input: OrderItemInput[]): Promise<void> {
+    for (const item of input) {
+        await this.productService.decrementVariantStock(
+            item.productId,
+            item.productSize,
+            item.productColor,
+            item.itemQuantity
+        );
     }
 }
 

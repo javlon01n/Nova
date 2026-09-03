@@ -2,7 +2,7 @@ import   { Request, Response } from 'express';
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { T } from "../libs/types/common";
 import ProductService from '../models/product.service';
-import { ProductInput, ProductInquiry } from '../libs/types/product';
+import { ProductInput, ProductInquiry, ProductVariant } from '../libs/types/product';
 import { AdminRequest, ExtendeRequest } from '../libs/types/member';
 import { ProductCollection } from '../libs/enums/product.enum';
 
@@ -82,6 +82,7 @@ productController.createNewProduct = async (
             throw new Errors(HttpCode.INTERNAL_SERVER_ERROR, Message.CREATE_FAILED);
 
             const data: ProductInput = req.body;
+            data.productVariants = parseVariants(req.body.productVariants);
             data.productImages = req.files?.map((ele) => {
                 return ele.path;
             });
@@ -117,4 +118,15 @@ productController.updateChosenProduct = async (req: Request, res: Response) => {
         else res.status(Errors.standard.code).json(Errors.standard);
     }
 };
+function parseVariants(raw: unknown): ProductVariant[] {
+    if (Array.isArray(raw)) return raw as ProductVariant[];
+    if (typeof raw !== "string" || !raw) return [];
+    try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
 export default productController;

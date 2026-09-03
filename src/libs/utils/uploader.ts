@@ -1,12 +1,15 @@
-import path from "path"; 
-import multer from "multer"; 
+import fs from "fs";
+import path from "path";
+import multer from "multer";
 import { v4 } from "uuid";
 
 /** MULTER IMAGE UPLOADER **/
 function getTargetImageStorage(address: any) {
          return multer.diskStorage ({
          destination: function (req, file, cb) {
-         cb (null, `./uploads/${address}`);
+         const target = `./uploads/${address}`;
+         fs.mkdirSync(target, { recursive: true });
+         cb (null, target);
     },
     filename: function (req, file, cb) {
         1
