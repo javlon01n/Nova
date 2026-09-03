@@ -56,16 +56,27 @@
 }
 
 .products-container .table thead th {
-  border-bottom: 2px solid var(--line);
+  border-bottom: none;
   border-top: none;
+  background: var(--blue-50);
   font-family: "Poppins", sans-serif;
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--muted);
-  padding-top: 18px;
-  padding-bottom: 14px;
+  color: var(--blue-700);
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.products-container .table thead tr th:first-child {
+  border-top-left-radius: var(--r-sm);
+  border-bottom-left-radius: var(--r-sm);
+}
+
+.products-container .table thead tr th:last-child {
+  border-top-right-radius: var(--r-sm);
+  border-bottom-right-radius: var(--r-sm);
 }
 
 .products-container .table td {
@@ -86,10 +97,46 @@
   color: var(--blue-700);
 }
 
+.products-container .stock-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.products-container .stock-units {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.products-container .stock-units.has-stock {
+  color: var(--mint-600);
+}
+
+.products-container .stock-units.no-stock {
+  color: var(--red-500);
+}
+
+.products-container .stock-variants {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .products-container .table td,
 .products-container .table th {
   text-align: center;
   vertical-align: middle;
+}
+
+.products-container .table tbody tr:nth-child(even) {
+  background: var(--blue-50);
+}
+
+.products-container .table.table-hover tbody tr:hover {
+  background: var(--blue-100);
 }
 
 .products-container .collection-pill {
@@ -240,7 +287,7 @@
 
 .products-container .variant-builder .variant-row {
   display: grid;
-  grid-template-columns: 90px 1fr 56px 100px 40px;
+  grid-template-columns: 90px 1fr 44px 96px 90px 40px;
   gap: 10px;
   align-items: center;
 }
@@ -266,13 +313,21 @@
 }
 
 .products-container .variant-builder .variant-row input[type="color"] {
-  width: 56px;
+  width: 44px;
   height: 44px;
   padding: 2px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   cursor: pointer;
   background: var(--paper-2);
+}
+
+.products-container .variant-builder .variant-row .variant-color-hex-text {
+  font-family: "Space Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  text-align: center;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
 }
 
 .products-container .variant-builder .variant-remove {
@@ -357,8 +412,16 @@
   }
 
   .products-container .variant-builder .variant-row {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas: "size color" "hex stock" "remove remove";
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .products-container .variant-builder .variant-row .variant-color {
+    grid-column: span 2;
+  }
+
+  .products-container .variant-builder .variant-remove {
+    grid-column: span 2;
+    width: 100%;
   }
 
   .products-container .media-frame {

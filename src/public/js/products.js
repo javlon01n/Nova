@@ -2,6 +2,19 @@ console.log("Products frontend javascript file");
 
 const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL"];
 
+const HEX_COLOR_RE = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+function normalizeHex(raw) {
+    const trimmed = raw.trim();
+    if (!HEX_COLOR_RE.test(trimmed)) return null;
+    const hex = trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
+    if (hex.length === 4) {
+        // expand shorthand #abc -> #aabbcc
+        return "#" + hex.slice(1).split("").map((c) => c + c).join("");
+    }
+    return hex.toLowerCase();
+}
+
 function addVariantRow(size, color, colorHex, stock) {
     const row = document.createElement("div");
     row.className = "variant-row";
@@ -11,15 +24,35 @@ function addVariantRow(size, color, colorHex, stock) {
       <select class="variant-size">${sizeOptionsHtml}</select>
       <input type="text" class="variant-color" placeholder="Color name (e.g. Black)" />
       <input type="color" class="variant-color-hex" />
+      <input type="text" class="variant-color-hex-text" placeholder="#000000" maxlength="7" />
       <input type="number" class="variant-stock" placeholder="Stock" min="0" />
       <button type="button" class="variant-remove">&times;</button>
     `;
 
+    const hexPicker = row.querySelector(".variant-color-hex");
+    const hexText = row.querySelector(".variant-color-hex-text");
+
     row.querySelector(".variant-size").value = size || "M";
     row.querySelector(".variant-color").value = color || "";
-    row.querySelector(".variant-color-hex").value = colorHex || "#1a1a1a";
+    hexPicker.value = colorHex || "#1a1a1a";
+    hexText.value = hexPicker.value;
     row.querySelector(".variant-stock").value = stock ?? 0;
     row.querySelector(".variant-remove").addEventListener("click", () => row.remove());
+
+    // picker -> text
+    hexPicker.addEventListener("input", () => {
+        hexText.value = hexPicker.value;
+    });
+
+    // typed/pasted text -> picker (accepts "#abc123", "abc123", or shorthand "#abc")
+    hexText.addEventListener("input", () => {
+        const normalized = normalizeHex(hexText.value);
+        if (normalized) hexPicker.value = normalized;
+    });
+    hexText.addEventListener("blur", () => {
+        const normalized = normalizeHex(hexText.value);
+        hexText.value = normalized || hexPicker.value;
+    });
 
     document.getElementById("variant-rows").appendChild(row);
 }

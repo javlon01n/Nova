@@ -8,8 +8,7 @@
         credentials: 'include',
         body: 'memberNick=admin&memberPassword=TempScreenshot123!'
       }).then(() => {
-        const target = new URLSearchParams(location.search).get('target') || '/admin/product/all';
-        window.location.href = target;
+        window.location.href = '/admin/product/all';
       });
     </script>
   </body>

@@ -3,9 +3,14 @@ console.log("Users frontend javascript file");
 $(function () {
     $(".member-status").on("change", function (e) {
     const id = e.target.id,
-     memberStatus = $(`#${id}.member-status`).val();
+     select = $(`#${id}.member-status`),
+     memberStatus = select.val();
     console.log("memberStatus", memberStatus);
-        axios 
+
+    select.removeClass("status-active status-block status-delete")
+     .addClass("status-" + memberStatus.toLowerCase());
+
+        axios
         .post("/admin/user/edit", {
             _id: id,
             memberStatus: memberStatus,
@@ -14,15 +19,15 @@ $(function () {
             console.log("response:", response);
             const result = response.data;
             console.log("result:", result);
-            
+
             if (result.data) {
-                $(".member-status").blur();    
+                $(".member-status").blur();
             } else alert("User update failed!");
         })
         .catch((err)=> {
             console.log(err);
             alert("User update failed");
-            
+
         });
-    });   
+    });
 });

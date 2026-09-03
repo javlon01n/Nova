@@ -45,7 +45,7 @@
 }
 
 .dash-hero-left .head-main-txt {
-  margin: 14px 0 0;
+  margin: 0;
   font-family: "Poppins", sans-serif;
   font-size: 42px;
   font-weight: 800;
@@ -54,17 +54,8 @@
   color: var(--ink);
 }
 
-.dash-hero-left .wel-txt {
-  margin-top: 14px;
-  font-family: "Poppins", sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 400px;
-}
-
 .dash-hero-left .hero-actions {
-  margin-top: 26px;
+  margin-top: 30px;
   display: flex;
   align-items: center;
   gap: 14px;

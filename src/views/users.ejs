@@ -48,7 +48,7 @@
         <div class="page-banner">
           <div class="page-banner-text">
             <span class="eyebrow-lbl">Team</span>
-            <h1 class="page-title">Members</h1>
+            <h1 class="banner-title">Members</h1>
           </div>
           <div class="page-banner-stats">
             <div class="mini-stat">
@@ -78,13 +78,20 @@
             </thead>
             <!--  LOOP PRODUCTS: START  -->
             <tbody>
+            <% const avatarPalette = ['blue', 'pink', 'mint', 'cyan', 'orange']; %>
             <% users.map(function(value, index) { %>
+              <% const avatarColor = avatarPalette[index % avatarPalette.length]; %>
               <tr>
               <td><%= index +1 %></td>
-              <td class="cell-name"><%= value.memberNick %></td>
+              <td class="cell-name">
+                <div class="member-cell">
+                  <span class="member-avatar <%= avatarColor %>"><%= value.memberNick.charAt(0).toUpperCase() %></span>
+                  <%= value.memberNick %>
+                </div>
+              </td>
               <td><%= value.memberPhone %></td>
               <td style="width: 15%">
-                <select class="spec-select member-status" id="<%= value._id%>" >
+                <select class="spec-select member-status status-<%= value.memberStatus.toLowerCase() %>" id="<%= value._id%>" >
                   <option value="ACTIVE" <%= value.memberStatus === 'ACTIVE' ? 'selected': ''%> >ACTIVE</option>
                   <option value="BLOCK" <%= value.memberStatus === 'BLOCK' ? 'selected': ''%>>BLOCK</option>
                   <option value="DELETE" <%= value.memberStatus === 'DELETE' ? 'selected': ''  %>>DELETE</option>

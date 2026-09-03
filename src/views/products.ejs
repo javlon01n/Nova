@@ -28,7 +28,7 @@
         <div class="page-banner">
           <div class="page-banner-text">
             <span class="eyebrow-lbl">Catalog</span>
-            <h1 class="page-title">Products</h1>
+            <h1 class="banner-title">Products</h1>
           </div>
           <div class="page-banner-stats">
             <div class="mini-stat">
@@ -56,7 +56,7 @@
                 <th scope="col">Collection</th>
                 <th scope="col">Sizes / Colors</th>
                 <th scope="col">Price</th>
-                <th scope="col">Total Stock</th>
+                <th scope="col">Stock</th>
                 <th scope="col">Status</th>
               </tr>
             </thead>
@@ -79,7 +79,15 @@
                 </div>
               </td>
               <td class="cell-price">$<%=value.productPrice  %></td>
-              <td><%=value.productLeftCount %></td>
+              <% const variantCount = (value.productVariants || []).length; %>
+              <td>
+                <div class="stock-cell">
+                  <span class="stock-units <%= value.productLeftCount > 0 ? 'has-stock' : 'no-stock' %>">
+                    <%= value.productLeftCount %> unit<%= value.productLeftCount === 1 ? '' : 's' %>
+                  </span>
+                  <span class="stock-variants"><%= variantCount %> variant<%= variantCount === 1 ? '' : 's' %></span>
+                </div>
+              </td>
               <td>
                 <select
                  class="spec-select new-product-status"
@@ -132,7 +140,9 @@
               <label>Price</label>
               <input
                 type="number"
-                placeholder="39"
+                step="0.01"
+                min="0"
+                placeholder="39.99"
                 name="productPrice"
                 class="product-price"
               />
@@ -141,7 +151,9 @@
               <label>Original price (leave empty if not on sale)</label>
               <input
                 type="number"
-                placeholder="59"
+                step="0.01"
+                min="0"
+                placeholder="59.99"
                 name="productOriginalPrice"
                 class="product-original-price"
               />
