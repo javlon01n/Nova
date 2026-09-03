@@ -1,6 +1,6 @@
 import   { NextFunction, Request, Response } from 'express';
 import { T } from "../libs/types/common";
-import MemberService from '../models/Member.service';
+import MemberService from '../models/member.service';
 import { ExtendeRequest, GoogleLoginInput, LoginInput, Member, MemberInput, MemberUpdateInput } from '../libs/types/member';
 import Errors, { HttpCode, Message } from '../libs/Errors';
 import AuthService from '../models/Auth.service';
