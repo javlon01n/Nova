@@ -1,4 +1,4 @@
-import { ProductCollection, ProductSize, ProductStatus } from "../enums/product.enum";
+import { ProductCategory, ProductCollection, ProductSize, ProductStatus } from "../enums/product.enum";
 
 export interface ProductVariant {
     size: ProductSize;
@@ -11,6 +11,7 @@ export interface Product {
     _id: string;
     productStatus: ProductStatus;
     productCollection: ProductCollection;
+    productCategory: ProductCategory;
     productName: string;
     productPrice: number;
     productOriginalPrice?: number;
@@ -28,6 +29,7 @@ export interface ProductInquiry {
     page: number,
     limit: number,
     productCollection?: ProductCollection,
+    productCategory?: ProductCategory,
     search?: string,
     onSale?: boolean
 }
@@ -35,6 +37,7 @@ export interface ProductInquiry {
 export interface ProductInput {
     productStatus?: ProductStatus;
     productCollection: ProductCollection;
+    productCategory: ProductCategory;
     productName: string;
     productPrice: number;
     productOriginalPrice?: number;
@@ -46,6 +49,7 @@ export interface ProductInput {
 export interface ProductUpdateInput {
     productStatus?: ProductStatus;
     productCollection?: ProductCollection;
+    productCategory?: ProductCategory;
     productName?: string;
     productPrice?: number;
     productOriginalPrice?: number;

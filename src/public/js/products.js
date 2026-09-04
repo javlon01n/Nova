@@ -1,6 +1,30 @@
 console.log("Products frontend javascript file");
 
-const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL"];
+const ADULT_SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL"];
+const KIDS_SIZE_OPTIONS = ["2T", "3T", "4T", "5T", "6", "7", "8", "10", "12", "14"];
+// EU shoe sizing — men's and women's scales differ for the same fit, so they're separate lists
+const MEN_SHOE_SIZE_OPTIONS = ["EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45", "EU 46", "EU 47"];
+const WOMEN_SHOE_SIZE_OPTIONS = ["EU 35", "EU 36", "EU 37", "EU 38", "EU 39", "EU 40", "EU 41", "EU 42"];
+const ONE_SIZE_OPTIONS = ["One Size"];
+
+function currentSizeOptions() {
+    const category = $(".product-category").val();
+    const collection = $(".product-collection").val();
+    if (category === "SHOES") return collection === "WOMAN" ? WOMEN_SHOE_SIZE_OPTIONS : MEN_SHOE_SIZE_OPTIONS;
+    if (category === "BAGS" || category === "ACCESSORIES") return ONE_SIZE_OPTIONS;
+    // CLOTHING (default)
+    return collection === "KIDS" ? KIDS_SIZE_OPTIONS : ADULT_SIZE_OPTIONS;
+}
+
+function refreshVariantSizeOptions() {
+    const options = currentSizeOptions();
+    const optionsHtml = options.map((s) => `<option value="${s}">${s}</option>`).join("");
+    document.querySelectorAll("#variant-rows .variant-size").forEach((select) => {
+        const current = select.value;
+        select.innerHTML = optionsHtml;
+        select.value = options.includes(current) ? current : options[0];
+    });
+}
 
 const HEX_COLOR_RE = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -19,7 +43,8 @@ function addVariantRow(size, color, colorHex, stock) {
     const row = document.createElement("div");
     row.className = "variant-row";
 
-    const sizeOptionsHtml = SIZE_OPTIONS.map((s) => `<option value="${s}">${s}</option>`).join("");
+    const sizeOptions = currentSizeOptions();
+    const sizeOptionsHtml = sizeOptions.map((s) => `<option value="${s}">${s}</option>`).join("");
     row.innerHTML = `
       <select class="variant-size">${sizeOptionsHtml}</select>
       <input type="text" class="variant-color" placeholder="Color name (e.g. Black)" />
@@ -32,7 +57,7 @@ function addVariantRow(size, color, colorHex, stock) {
     const hexPicker = row.querySelector(".variant-color-hex");
     const hexText = row.querySelector(".variant-color-hex-text");
 
-    row.querySelector(".variant-size").value = size || "M";
+    row.querySelector(".variant-size").value = (size && sizeOptions.includes(size)) ? size : sizeOptions[0];
     row.querySelector(".variant-color").value = color || "";
     hexPicker.value = colorHex || "#1a1a1a";
     hexText.value = hexPicker.value;
@@ -75,7 +100,24 @@ $(function () {
     addVariantRow("M", "Black", "#1a1a1a", 0);
 
     $("#add-variant-btn").on("click", () => {
-        addVariantRow("M", "", "#1a1a1a", 0);
+        addVariantRow(null, "", "#1a1a1a", 0);
+    });
+
+    $(".product-collection").on("change", refreshVariantSizeOptions);
+    $(".product-category").on("change", refreshVariantSizeOptions);
+
+    $("#applyStockBtn").on("click", () => {
+        const qty = Number($("#quickStockInput").val());
+        if (!Number.isFinite(qty) || qty < 0) {
+            alert("Please enter a valid stock number (0 or more).");
+            return;
+        }
+        const rows = document.querySelectorAll("#variant-rows .variant-stock");
+        if (!rows.length) {
+            alert("Add at least one size/color first.");
+            return;
+        }
+        rows.forEach((input) => { input.value = qty; });
     });
 
     $("#process-btn").on("click", () => {
@@ -132,6 +174,15 @@ function validateForm() {
         return false;
     }
 
+    const zeroStockCount = variants.filter((v) => !v.stock).length;
+    if (zeroStockCount === variants.length) {
+        const proceed = confirm(
+            "Every size/color has 0 stock, so this product will show as \"Out of stock\" everywhere. " +
+            "Fill in the stock quantity per row (or use \"Apply to all\") before saving, unless that's intentional. Save anyway?"
+        );
+        if (!proceed) return false;
+    }
+
     document.getElementById("productVariants").value = JSON.stringify(variants);
     return true;
 }
@@ -140,9 +191,9 @@ function previewFileHandler(input, order) {
     const imgClassName = input.className,
      file = $(`.${imgClassName}`).get(0).files[0],
      fileType = file ["type"],
-     validImageType = ["image/jpg", "image/jpeg", "image/png"];
+     validImageType = ["image/jpg", "image/jpeg", "image/png", "image/webp"];
      if (!validImageType.includes(fileType)) {
-                alert("Please inseart only jpeg, jpg and png!");
+                alert("Please inseart only jpeg, jpg, png or webp!");
             } else {
                 if (file) {
                     const reader = new FileReader();

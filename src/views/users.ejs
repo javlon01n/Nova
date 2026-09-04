@@ -1,6 +1,6 @@
 <%- include('includes/header') %>
 
-<link rel="stylesheet" type="text/css" href="/css/users.css" />
+<link rel="stylesheet" type="text/css" href="/css/users.css?v=<%= assetVersion %>" />
 
 <body>
   <div class="users-container">
@@ -8,7 +8,6 @@
     <div class="admin-nav">
       <a class="brand" href="/admin">
         <span class="brand-mark">NOVA</span>
-        <span class="brand-tag">Admin</span>
       </a>
       <div class="links">
         <a href="/admin" class="active">Home</a>
@@ -27,7 +26,6 @@
     <div class="admin-nav">
       <a class="brand" href="/admin">
         <span class="brand-mark">NOVA</span>
-        <span class="brand-tag">Admin</span>
       </a>
       <div class="links">
         <a href="/admin/">Home</a>
@@ -110,7 +108,7 @@
     <% } %>
   </div>
 
-  <script type="text/javascript" src="/js/users.js"></script>
+  <script type="text/javascript" src="/js/users.js?v=<%= assetVersion %>"></script>
 </body>
 
 <%- include('includes/footer') %>

@@ -33,6 +33,8 @@ public async getProducts( inquiry: ProductInquiry): Promise<Product[]> {
 
     if (inquiry.productCollection)
         match.productCollection = inquiry.productCollection;
+    if (inquiry.productCategory)
+        match.productCategory = inquiry.productCategory;
     if (inquiry.search) {
         match.productName = { $regex: new RegExp(inquiry.search, "i") };
     }
@@ -47,15 +49,15 @@ public async getProducts( inquiry: ProductInquiry): Promise<Product[]> {
 
     const result = await this.productModel
     .aggregate([
-        { $match: match },  
-        { $sort: sort }, 
+        { $match: match },
+        { $sort: sort },
         { $skip: (inquiry.page * 1 - 1) * inquiry.limit },
-        { $limit: inquiry.limit * 1 }, 
+        { $limit: inquiry.limit * 1 },
     ])
     .exec();
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
-    return result;
+    return result.map(withLiveStockCount);
 }
 
 
@@ -70,6 +72,7 @@ public async getProduc(
         _id: productId,
     productStatus: ProductStatus.PROCESS,
     })
+    .lean()
     .exec();
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
@@ -95,21 +98,22 @@ public async getProduc(
             { $inc: { productViews: +1 } },
             { new: true }
         )
+        .lean()
         .exec();
     }
 }
 
-    return result;
+    return withLiveStockCount(result as unknown as Product);
 
 }
 
-/** SSR */ 
+/** SSR */
 
 public async getAllProducts(): Promise<Product[]> {
-    const result = await this.productModel.find().exec();
+    const result = await this.productModel.find().lean().exec();
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
-    return result as unknown as Product[];
+    return (result as unknown as Product[]).map(withLiveStockCount);
 }
 
 
@@ -179,6 +183,18 @@ public async decrementVariantStock(
 
 function sumVariantStock(variants: ProductVariant[]): number {
     return variants.reduce((sum, variant) => sum + Number(variant.stock || 0), 0);
+}
+
+/**
+ * productLeftCount is a denormalized cache kept in sync by createNewProduct /
+ * updateChosenProduct / decrementVariantStock, but productVariants can also be
+ * edited out-of-band (direct DB edits, future admin tooling). Every read path
+ * recomputes it live from the variants so display is never stale, regardless
+ * of how the stored value drifted.
+ */
+function withLiveStockCount(product: Product): Product {
+    if (!product?.productVariants) return product;
+    return { ...product, productLeftCount: sumVariantStock(product.productVariants) };
 }
 
 export default ProductService;

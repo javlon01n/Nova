@@ -150,6 +150,17 @@
   font-size: 11px;
 }
 
+.products-container .category-pill {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--lilac-100);
+  color: var(--lilac-500);
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+}
+
 .products-container .empty-state {
   padding: 40px 0 30px;
   text-align: center;
@@ -158,14 +169,55 @@
   font-size: 14px;
 }
 
-.products-container .variant-chip-list {
+.products-container .size-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+}
+
+.products-container .size-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: var(--r-sm);
+}
+
+.products-container .size-group:nth-child(even) {
+  background: var(--paper-2);
+}
+
+.products-container .size-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 44px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--blue-600);
+  color: #ffffff;
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.products-container .size-badge b {
+  font-weight: 800;
+}
+
+.products-container .size-group-colors {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  justify-content: center;
 }
 
-.products-container .variant-chip {
+.products-container .color-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -276,6 +328,35 @@
   margin-top: 0;
 }
 
+.products-container .quick-stock-field .quick-stock-row {
+  display: flex;
+  gap: 12px;
+}
+
+.products-container .quick-stock-field input[type="number"] {
+  flex: 1;
+  padding: 0 16px;
+  height: 48px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  border-radius: var(--r-sm);
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.products-container .quick-stock-field input[type="number"]:focus {
+  border-color: var(--blue-400);
+  background: var(--paper);
+}
+
+.products-container .quick-stock-field .btn-pill {
+  flex-shrink: 0;
+  padding: 0 22px;
+}
+
 /* ===================== VARIANT BUILDER ===================== */
 
 .products-container .variant-builder .variant-rows {
@@ -287,7 +368,7 @@
 
 .products-container .variant-builder .variant-row {
   display: grid;
-  grid-template-columns: 90px 1fr 44px 96px 90px 40px;
+  grid-template-columns: 104px 1fr 44px 96px 90px 40px;
   gap: 10px;
   align-items: center;
 }

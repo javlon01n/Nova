@@ -1,7 +1,6 @@
 import   { NextFunction, Request, Response } from 'express';
 import { T } from "../libs/types/common";
 import MemberService from '../models/member.service';
-import ProductService from '../models/product.service';
 import {AdminRequest, LoginInput, MemberInput } from '../libs/types/member';
 import { MemberType } from '../libs/enums/member.enum';
 import Errors, { HttpCode, Message } from '../libs/Errors';
@@ -9,28 +8,13 @@ import Errors, { HttpCode, Message } from '../libs/Errors';
 
 
 const memberService = new MemberService();
-const productService = new ProductService();
 
 const restaurantController: T = {};
 
-restaurantController.goHome = async (req: Request, res: Response) => {
+restaurantController.goHome = (req: Request, res: Response) => {
     try {
         console.log("goHome")
-        let productCount = 0;
-        let inStockCount = 0;
-        let memberCount = 0;
-        try {
-            const [products, members] = await Promise.all([
-                productService.getAllProducts(),
-                memberService.getUsers(),
-            ]);
-            productCount = products.length;
-            inStockCount = products.filter((p) => p.productLeftCount > 0).length;
-            memberCount = members.length;
-        } catch (statsErr) {
-            console.log("Error, goHome stats", statsErr);
-        }
-        res.render("home", { productCount, inStockCount, memberCount });
+        res.render("home");
         // responsni turlari: send | json | redirect | end | render
     } catch (err) {
         console.log("Error, goHome", err);

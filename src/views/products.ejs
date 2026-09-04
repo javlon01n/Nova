@@ -1,13 +1,12 @@
 <%- include('includes/header') %>
 
-<link rel="stylesheet" type="text/css" href="/css/products.css" />
+<link rel="stylesheet" type="text/css" href="/css/products.css?v=<%= assetVersion %>" />
 
 <body>
   <div class="products-container">
     <div class="admin-nav">
       <a class="brand" href="/admin">
         <span class="brand-mark">NOVA</span>
-        <span class="brand-tag">Admin</span>
       </a>
       <div class="links">
         <a href="/admin/">Home</a>
@@ -22,8 +21,34 @@
     <div class="restaurant-menu-frame">
       <div class="board">
         <%
-          const inStockTotal = products.filter((p) => p.productLeftCount > 0).length;
+          const inStockTotal = products.reduce((sum, p) => sum + (p.productLeftCount || 0), 0);
           const onSaleTotal = products.filter((p) => p.productOriginalPrice).length;
+
+          const SIZE_ORDER = [
+            'XS', 'S', 'M', 'L', 'XL', 'XXL',
+            '2T', '3T', '4T', '5T', '6', '7', '8', '10', '12', '14',
+            'EU 35', 'EU 36', 'EU 37', 'EU 38', 'EU 39', 'EU 40', 'EU 41',
+            'EU 42', 'EU 43', 'EU 44', 'EU 45', 'EU 46', 'EU 47',
+            'One Size',
+          ];
+          const sizeRank = (size) => {
+            const i = SIZE_ORDER.indexOf(size);
+            return i === -1 ? SIZE_ORDER.length : i;
+          };
+          const groupBySize = (variants) => {
+            const groups = {};
+            (variants || []).forEach((v) => {
+              if (!groups[v.size]) groups[v.size] = [];
+              groups[v.size].push(v);
+            });
+            return Object.keys(groups)
+              .sort((a, b) => sizeRank(a) - sizeRank(b))
+              .map((size) => ({
+                size,
+                colors: groups[size],
+                total: groups[size].reduce((sum, v) => sum + (v.stock || 0), 0),
+              }));
+          };
         %>
         <div class="page-banner">
           <div class="page-banner-text">
@@ -54,6 +79,7 @@
                 <th scope="col">#</th>
                 <th scope="col">Product</th>
                 <th scope="col">Collection</th>
+                <th scope="col">Category</th>
                 <th scope="col">Sizes / Colors</th>
                 <th scope="col">Price</th>
                 <th scope="col">Stock</th>
@@ -67,14 +93,23 @@
               <td><%= key +1 %></td>
               <td class="cell-name"><%=value.productName %></td>
               <td><span class="collection-pill"><%=value.productCollection %></span></td>
+              <td><span class="category-pill"><%=value.productCategory || 'CLOTHING' %></span></td>
               <td>
-                <div class="variant-chip-list">
-                  <% (value.productVariants || []).forEach((variant) => { %>
-                    <span class="variant-chip">
-                      <i class="chip-swatch" style="background:<%= variant.colorHex %>"></i>
-                      <%= variant.size %>/<%= variant.color %>
-                      <b>&times;<%= variant.stock %></b>
-                    </span>
+                <div class="size-group-list">
+                  <% groupBySize(value.productVariants).forEach((group) => { %>
+                    <div class="size-group">
+                      <span class="size-badge">
+                        <%= group.size %> <b><%= group.total %></b>
+                      </span>
+                      <div class="size-group-colors">
+                        <% group.colors.forEach((variant) => { %>
+                          <span class="color-chip">
+                            <i class="chip-swatch" style="background:<%= variant.colorHex %>"></i>
+                            <%= variant.color %> <b>&times;<%= variant.stock %></b>
+                          </span>
+                        <% }) %>
+                      </div>
+                    </div>
                   <% }) %>
                 </div>
               </td>
@@ -83,7 +118,7 @@
               <td>
                 <div class="stock-cell">
                   <span class="stock-units <%= value.productLeftCount > 0 ? 'has-stock' : 'no-stock' %>">
-                    <%= value.productLeftCount %> unit<%= value.productLeftCount === 1 ? '' : 's' %>
+                    <%= value.productLeftCount %>
                   </span>
                   <span class="stock-variants"><%= variantCount %> variant<%= variantCount === 1 ? '' : 's' %></span>
                 </div>
@@ -160,6 +195,19 @@
             </div>
           </div>
 
+          <div class="field quick-stock-field">
+            <label>Stock quantity (applies to every size/color below)</label>
+            <div class="quick-stock-row">
+              <input
+                type="number"
+                min="0"
+                placeholder="e.g. 10, 25"
+                id="quickStockInput"
+              />
+              <button type="button" class="btn-pill primary" id="applyStockBtn">Apply to all</button>
+            </div>
+          </div>
+
           <div class="field-row">
             <div class="field">
               <label>Collection</label>
@@ -169,6 +217,15 @@
                 <option value="KIDS">Kids</option>
                 <option value="NEW_ARRIVALS">New Arrivals</option>
                 <option value="SALE">Sale</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select class="product-category" name="productCategory">
+                <option value="CLOTHING" selected>Clothing</option>
+                <option value="SHOES">Shoes</option>
+                <option value="BAGS">Bags</option>
+                <option value="ACCESSORIES">Accessories</option>
               </select>
             </div>
           </div>
@@ -255,7 +312,7 @@
     </div>
   </div>
 
-  <script type="text/javascript" src="/js/products.js"></script>
+  <script type="text/javascript" src="/js/products.js?v=<%= assetVersion %>"></script>
 </body>
 
 <%- include('includes/footer') %>

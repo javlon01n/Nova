@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { ProductCollection, ProductSize, ProductStatus } from "../libs/enums/product.enum";
+import { ProductCategory, ProductCollection, ProductSize, ProductStatus } from "../libs/enums/product.enum";
 
 const productVariantSchema = new Schema(
     {
@@ -41,6 +41,13 @@ const productSchema = new Schema(
             type: String,
             enum: ProductCollection,
             required: true,
+        },
+
+        productCategory: {
+            type: String,
+            enum: ProductCategory,
+            required: true,
+            default: ProductCategory.CLOTHING,
         },
 
         productName: {

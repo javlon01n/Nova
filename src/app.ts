@@ -37,6 +37,10 @@ app.use(
 app.use(cookieParser());
 app.use(morgan(MORGAN_FORMAT));
 
+// cache-busts /css and /js asset links on every server (re)start, so
+// admin-panel edits show up without needing a hard browser refresh
+app.locals.assetVersion = Date.now();
+
 /** 2-SESSIONS  **/
 app.use(
     session({

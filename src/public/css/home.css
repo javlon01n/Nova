@@ -12,239 +12,62 @@
   text-decoration: none;
 }
 
-.eyebrow-lbl {
-  font-family: "Poppins", sans-serif;
-  font-weight: 800;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--pink-600);
-}
-
-/* ===================== HERO ===================== */
-
-.dash-hero {
-  position: relative;
+.psphere {
+  position: fixed;
+  inset: 0;
   overflow: hidden;
-  width: 100%;
-  max-width: 1300px;
-  margin: 26px 24px 34px;
-  border-radius: var(--r-xl);
-  padding: 54px 56px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 40px;
-  background: linear-gradient(100deg, #cfe0ff 0%, #d9e6ff 30%, #ffe6f2 62%, #ffcfe6 100%);
-}
-
-.dash-hero-left {
-  position: relative;
-  z-index: 2;
-  max-width: 480px;
-}
-
-.dash-hero-left .head-main-txt {
-  margin: 0;
-  font-family: "Poppins", sans-serif;
-  font-size: 42px;
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.dash-hero-left .hero-actions {
-  margin-top: 30px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.dash-hero-right {
-  position: relative;
-  z-index: 1;
-  flex-shrink: 0;
-  width: 340px;
-  height: 300px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dash-hero-right .badge-glow {
-  position: absolute;
-  width: 200px;
-  height: 260px;
-  border-radius: 50%;
-  filter: blur(42px);
-  opacity: 0.55;
   z-index: 0;
+  background: radial-gradient(
+      48% 64% at 103% 16%,
+      rgba(255, 158, 58, 0.95),
+      rgba(255, 128, 64, 0.58) 34%,
+      rgba(230, 100, 98, 0.28) 56%,
+      rgba(175, 78, 132, 0.12) 72%,
+      transparent 86%
+    ),
+    radial-gradient(
+      38% 52% at 96% 60%,
+      rgba(225, 100, 122, 0.26),
+      rgba(165, 72, 142, 0.12) 55%,
+      transparent 78%
+    ),
+    radial-gradient(
+      38% 52% at -4% 2%,
+      rgba(58, 148, 255, 0.68),
+      rgba(48, 115, 240, 0.3) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      52% 40% at 52% 108%,
+      rgba(228, 68, 78, 0.44),
+      rgba(155, 58, 112, 0.2) 55%,
+      transparent 78%
+    ),
+    linear-gradient(
+      112deg,
+      #162c5c 0%,
+      #1d316c 30%,
+      #24306c 48%,
+      #2f2f68 62%,
+      #3f2e64 76%,
+      #502e5c 88%,
+      #5a2f54 100%
+    );
 }
 
-.dash-hero-right .badge-glow.blue {
-  left: -10px;
-  top: 15%;
-  background: var(--blue-500);
-}
-
-.dash-hero-right .badge-glow.pink {
-  right: -10px;
-  top: 15%;
-  background: var(--pink-500);
-}
-
-.dash-hero-right .hero-badge {
-  position: relative;
-  z-index: 2;
-  width: 92%;
-  padding: 34px 30px;
-  border-radius: var(--r-xl);
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 30px 50px -20px rgba(15, 23, 42, 0.25);
-}
-
-.dash-hero-right .hero-badge svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* ===================== STAT STRIP ===================== */
-
-.dash-stats {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  padding: 44px 0;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  gap: 0;
-  background: linear-gradient(115deg, var(--blue-600) 0%, var(--cyan-500) 100%);
-}
-
-.dash-stats .stat-box {
-  width: 220px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-.dash-stats .stat-num {
-  font-family: "Poppins", sans-serif;
-  font-size: 38px;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #ffffff;
-}
-
-.dash-stats .stat-text {
-  font-family: "Poppins", sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-/* ===================== PROMO GRID ===================== */
-
-.dash-promo-grid {
-  width: 100%;
-  max-width: 1300px;
-  margin: 40px 24px 60px;
-  display: flex;
-  flex-direction: row;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.dash-promo-grid .promo {
-  flex: 1;
-  min-width: 280px;
-  border-radius: var(--r-lg);
-  padding: 30px;
-  position: relative;
-  overflow: hidden;
-  min-height: 130px;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  transition: transform 0.18s, box-shadow 0.18s;
-}
-
-.dash-promo-grid .promo:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 22px 36px -16px rgba(15, 23, 42, 0.3);
-}
-
-.dash-promo-grid .promo .kicker {
-  font-family: "Poppins", sans-serif;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.9;
-}
-
-.dash-promo-grid .promo h3 {
-  font-family: "Poppins", sans-serif;
-  font-size: 19px;
-  font-weight: 800;
-  color: #fff;
-  margin: 8px 0 0;
-  max-width: 82%;
-}
-
-.dash-promo-grid .promo .go {
+/* chetlari qoraygan vinyetka */
+.psphere::after {
+  content: "";
   position: absolute;
-  right: 22px;
-  bottom: 22px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 22vmin 4vmin rgba(4, 8, 22, 0.5);
 }
 
-.dash-promo-grid .promo.mint {
-  background: linear-gradient(135deg, #3fe0a8, #0e9e6b);
-}
-
-.dash-promo-grid .promo.cyan {
-  background: linear-gradient(135deg, #3fdcee, #0fa3bc);
-}
-
-.dash-promo-grid .promo.pink {
-  background: linear-gradient(135deg, #ff7fb0, #e8447a);
-}
-
-@media (max-width: 860px) {
-  .dash-hero {
-    flex-direction: column;
-    text-align: center;
-    padding: 40px 28px;
-  }
-
-  .dash-hero-left {
-    max-width: 100%;
-  }
-
-  .dash-hero-left .hero-actions {
-    justify-content: center;
-  }
-
-  .dash-stats {
-    flex-wrap: wrap;
-    gap: 24px 0;
-  }
+.psphere canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: default;
 }
