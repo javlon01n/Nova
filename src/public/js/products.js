@@ -460,7 +460,7 @@ function validateForm() {
     // bir xil o'lcham + rang ikki marta kiritilmasin (aks holda stock noto'g'ri ko'rinadi)
     const seenVariants = {};
     const duplicate = variants.find((v) => {
-        const key = `${v.size}|${v.color.trim().toLowerCase()}`;
+        const key = `${v.size}|${v.color.trim().toLowerCase()}|${String(v.colorHex).toLowerCase()}`;
         if (seenVariants[key]) return true;
         seenVariants[key] = true;
         return false;
@@ -503,3 +503,213 @@ function previewFileHandler(input, order) {
                 }
     }
 }
+
+/** INLINE STOCK EDITING (▾ size x color panel) **/
+// yangi partiya kelganda: mavjud katakdagi sonni oshirish, yangi rang yoki o'lcham qo'shish
+$(function () {
+    const tbody = document.getElementById("productsTableBody");
+    if (!tbody) return;
+    const snapshots = new WeakMap(); // panel -> matrix HTML before editing (for Cancel)
+
+    const panelOf = (el) => el.closest(".variant-panel");
+    const productRowOf = (panel) => panel.closest(".variant-detail-row").previousElementSibling;
+    const matrixOf = (panel) => panel.querySelector(".variant-matrix");
+
+    function toInput(td, value) {
+        td.innerHTML = "";
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.step = "1";
+        input.className = "vm-input";
+        input.value = value;
+        const diff = document.createElement("span");
+        diff.className = "vm-diff";
+        td.append(input, diff);
+        input.focus();
+    }
+
+    function toAddButton(td) {
+        td.innerHTML = '<button type="button" class="vm-plus" title="Add this size for this color">+</button>';
+    }
+
+    function refresh(panel) {
+        const matrix = matrixOf(panel);
+        const columnTotals = {};
+        let grand = 0;
+        let changed = 0;
+        matrix.querySelectorAll("tr.vm-row").forEach((row) => {
+            let rowTotal = 0;
+            row.querySelectorAll("td.vm-td").forEach((td) => {
+                const input = td.querySelector(".vm-input");
+                if (!input) return;
+                const value = Math.max(0, Math.floor(Number(input.value) || 0));
+                const original = td.dataset.stock === undefined ? 0 : Number(td.dataset.stock);
+                const delta = value - original;
+                const isNew = td.dataset.stock === undefined;
+                td.querySelector(".vm-diff").textContent = isNew ? "new" : delta ? (delta > 0 ? `+${delta}` : `${delta}`) : "";
+                input.classList.toggle("changed", isNew || delta !== 0);
+                input.classList.toggle("zero", value === 0);
+                if (isNew || delta !== 0) changed += 1;
+                rowTotal += value;
+                columnTotals[td.dataset.size] = (columnTotals[td.dataset.size] || 0) + value;
+            });
+            row.querySelector(".vm-total").textContent = rowTotal;
+            grand += rowTotal;
+        });
+        matrix.querySelectorAll("td.vm-sum-td").forEach((td) => {
+            td.textContent = columnTotals[td.dataset.size] || 0;
+        });
+        matrix.querySelector(".vm-grand").textContent = grand;
+        const before = Number(productRowOf(panel).dataset.stock) || 0;
+        panel.querySelector(".vm-change-note").textContent =
+            changed ? `${changed} change${changed === 1 ? "" : "s"} · total ${before} → ${grand}` : "No changes yet";
+    }
+
+    function fillSizeSelect(panel) {
+        const row = productRowOf(panel);
+        const existing = Array.from(matrixOf(panel).querySelectorAll("th.vm-size-th")).map((th) => th.dataset.size);
+        const options = sizeOptionsFor(row.dataset.category, row.dataset.collection).filter((s) => !existing.includes(s));
+        const select = panel.querySelector(".vm-new-size");
+        select.innerHTML = options.map((s) => `<option value="${s}">${s}</option>`).join("");
+        panel.querySelector(".vm-add-size").disabled = options.length === 0;
+        select.disabled = options.length === 0;
+    }
+
+    function enterEdit(panel) {
+        snapshots.set(panel, matrixOf(panel).innerHTML);
+        panel.classList.add("editing");
+        matrixOf(panel).querySelectorAll("td.vm-td").forEach((td) => {
+            if (td.dataset.stock !== undefined) toInput(td, td.dataset.stock);
+            else toAddButton(td);
+        });
+        fillSizeSelect(panel);
+        refresh(panel);
+    }
+
+    function exitEdit(panel) {
+        matrixOf(panel).innerHTML = snapshots.get(panel);
+        panel.classList.remove("editing");
+    }
+
+    function addSize(panel) {
+        const size = panel.querySelector(".vm-new-size").value;
+        if (!size) return;
+        const matrix = matrixOf(panel);
+        const totalTh = matrix.querySelector("thead th.total");
+        const th = document.createElement("th");
+        th.className = "vm-size-th";
+        th.dataset.size = size;
+        th.textContent = size;
+        totalTh.before(th);
+        matrix.querySelectorAll("tr.vm-row").forEach((row) => {
+            const td = document.createElement("td");
+            td.className = "vm-td";
+            td.dataset.size = size;
+            toAddButton(td);
+            row.querySelector(".vm-total").before(td);
+        });
+        const sumTd = document.createElement("td");
+        sumTd.className = "vm-sum-td";
+        sumTd.dataset.size = size;
+        matrix.querySelector("tr.vm-sum .vm-grand").before(sumTd);
+        fillSizeSelect(panel);
+        refresh(panel);
+    }
+
+    function addColor(panel) {
+        const nameInput = panel.querySelector(".vm-new-color");
+        const name = nameInput.value.trim();
+        const hex = panel.querySelector(".vm-new-hex").value.toLowerCase();
+        if (!name) {
+            nameInput.focus();
+            return;
+        }
+        const matrix = matrixOf(panel);
+        const exists = Array.from(matrix.querySelectorAll("tr.vm-row")).some(
+            (r) => r.dataset.color.trim().toLowerCase() === name.toLowerCase() && r.dataset.hex.toLowerCase() === hex
+        );
+        if (exists) {
+            alert(`"${name}" is already in the table — change its numbers instead.`);
+            return;
+        }
+        const row = document.createElement("tr");
+        row.className = "vm-row";
+        row.dataset.color = name;
+        row.dataset.hex = hex;
+        const colorTd = document.createElement("td");
+        colorTd.className = "vm-color";
+        const dot = document.createElement("i");
+        dot.className = "color-dot";
+        dot.style.background = hex;
+        colorTd.append(dot, document.createTextNode(name)); // textContent: no HTML injection
+        row.appendChild(colorTd);
+        matrix.querySelectorAll("thead th.vm-size-th").forEach((th) => {
+            const td = document.createElement("td");
+            td.className = "vm-td";
+            td.dataset.size = th.dataset.size;
+            toAddButton(td);
+            row.appendChild(td);
+        });
+        const totalTd = document.createElement("td");
+        totalTd.className = "vm-total";
+        row.appendChild(totalTd);
+        matrix.querySelector("tr.vm-sum").before(row);
+        nameInput.value = "";
+        refresh(panel);
+    }
+
+    function collect(panel) {
+        const variants = [];
+        matrixOf(panel).querySelectorAll("tr.vm-row").forEach((row) => {
+            row.querySelectorAll("td.vm-td").forEach((td) => {
+                const input = td.querySelector(".vm-input");
+                if (!input) return;
+                variants.push({
+                    size: td.dataset.size,
+                    color: row.dataset.color,
+                    colorHex: row.dataset.hex,
+                    stock: Math.max(0, Math.floor(Number(input.value) || 0)),
+                });
+            });
+        });
+        return variants;
+    }
+
+    async function save(panel, button) {
+        const variants = collect(panel);
+        if (!variants.length) {
+            alert("A product needs at least one size/color.");
+            return;
+        }
+        button.disabled = true;
+        button.textContent = "Saving…";
+        try {
+            await axios.post(`/admin/product/${productRowOf(panel).dataset.id}`, { productVariants: variants });
+            window.location.reload();
+        } catch (err) {
+            const message = err?.response?.data?.message || "Could not save stock, please try again.";
+            alert(message);
+            button.disabled = false;
+            button.textContent = "Save stock";
+        }
+    }
+
+    tbody.addEventListener("click", (e) => {
+        const panel = panelOf(e.target);
+        if (!panel) return;
+        if (e.target.closest(".vm-edit-btn")) enterEdit(panel);
+        else if (e.target.closest(".vm-cancel")) exitEdit(panel);
+        else if (e.target.closest(".vm-save")) save(panel, e.target.closest(".vm-save"));
+        else if (e.target.closest(".vm-add-size")) addSize(panel);
+        else if (e.target.closest(".vm-add-color")) addColor(panel);
+        else if (e.target.closest(".vm-plus")) {
+            toInput(e.target.closest("td.vm-td"), 0);
+            refresh(panel);
+        }
+    });
+
+    tbody.addEventListener("input", (e) => {
+        if (e.target.classList.contains("vm-input")) refresh(panelOf(e.target));
+    });
+});

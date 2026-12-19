@@ -54,12 +54,13 @@
               }));
           };
 
-          // unique colors of a product (by name), in first-seen order
+          const colorKey = (v) => `${(v.color || '').trim().toLowerCase()}|${(v.colorHex || '').toLowerCase()}`;
+          // unique colors of a product (by name + color code), in first-seen order
           const uniqueColors = (variants) => {
             const seen = {};
             (variants || []).forEach((v) => {
-              const key = (v.color || '').trim().toLowerCase();
-              if (key && !seen[key]) seen[key] = { color: v.color, colorHex: v.colorHex };
+              const key = colorKey(v);
+              if ((v.color || '').trim() && !seen[key]) seen[key] = { color: v.color, colorHex: v.colorHex };
             });
             return Object.values(seen);
           };
@@ -67,7 +68,7 @@
           const stockMatrix = (variants) => {
             const m = {};
             (variants || []).forEach((v) => {
-              const key = (v.color || '').trim().toLowerCase();
+              const key = colorKey(v);
               m[key] = m[key] || {};
               m[key][v.size] = (m[key][v.size] || 0) + (v.stock || 0);
             });
@@ -258,33 +259,52 @@
                 <td colspan="11">
                   <% const matrix = stockMatrix(value.productVariants); %>
                   <div class="variant-panel">
-                    <div>
-                      <div class="variant-panel-title">Stock by size &amp; color</div>
+                    <div class="variant-panel-main">
+                      <div class="variant-panel-head">
+                        <div class="variant-panel-title">Stock by size &amp; color</div>
+                        <button type="button" class="vm-edit-btn">&#9998; Edit stock</button>
+                      </div>
                       <table class="variant-matrix">
                         <thead>
                           <tr>
                             <th></th>
-                            <% sizeGroups.forEach((g) => { %><th><%= g.size %></th><% }) %>
+                            <% sizeGroups.forEach((g) => { %><th class="vm-size-th" data-size="<%= g.size %>"><%= g.size %></th><% }) %>
                             <th class="total">Total</th>
                           </tr>
                         </thead>
                         <tbody>
-                          <% colors.forEach((c) => { const row = matrix[c.color.trim().toLowerCase()] || {}; let rowTotal = 0; %>
-                          <tr>
+                          <% colors.forEach((c) => { const row = matrix[colorKey(c)] || {}; let rowTotal = 0; %>
+                          <tr class="vm-row" data-color="<%= c.color %>" data-hex="<%= c.colorHex %>">
                             <td class="vm-color"><i class="color-dot" style="background:<%= c.colorHex %>"></i><%= c.color %></td>
                             <% sizeGroups.forEach((g) => { const n = row[g.size]; if (n !== undefined) rowTotal += n; %>
-                              <td><% if (n === undefined) { %><span class="vm-cell na">—</span><% } else { %><span class="vm-cell <%= n > 0 ? 'has' : 'zero' %>"><%= n %></span><% } %></td>
+                              <td class="vm-td" data-size="<%= g.size %>"<% if (n !== undefined) { %> data-stock="<%= n %>"<% } %>><% if (n === undefined) { %><span class="vm-cell na">—</span><% } else { %><span class="vm-cell <%= n > 0 ? 'has' : 'zero' %>"><%= n %></span><% } %></td>
                             <% }) %>
                             <td class="vm-total"><%= rowTotal %></td>
                           </tr>
                           <% }) %>
                           <tr class="vm-sum">
                             <td class="vm-color">Total</td>
-                            <% sizeGroups.forEach((g) => { %><td><%= g.total %></td><% }) %>
-                            <td class="vm-total"><%= value.productLeftCount %></td>
+                            <% sizeGroups.forEach((g) => { %><td class="vm-sum-td" data-size="<%= g.size %>"><%= g.total %></td><% }) %>
+                            <td class="vm-total vm-grand"><%= value.productLeftCount %></td>
                           </tr>
                         </tbody>
                       </table>
+                      <div class="vm-edit-bar">
+                        <div class="vm-add-group">
+                          <input type="text" class="vm-new-color" placeholder="New color name" maxlength="40" />
+                          <input type="color" class="vm-new-hex" value="#1a1a1a" />
+                          <button type="button" class="vm-add-color">+ Add color</button>
+                        </div>
+                        <div class="vm-add-group">
+                          <select class="vm-new-size"></select>
+                          <button type="button" class="vm-add-size">+ Add size</button>
+                        </div>
+                        <div class="vm-edit-actions">
+                          <span class="vm-change-note"></span>
+                          <button type="button" class="vm-cancel">Cancel</button>
+                          <button type="button" class="vm-save">Save stock</button>
+                        </div>
+                      </div>
                     </div>
                     <% if (soldOutSizes > 0) { %>
                     <div class="variant-warn">

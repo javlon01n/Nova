@@ -1136,3 +1136,116 @@
   font-size: 12px;
   font-weight: 500;
 }
+
+/* ---------- inline stock editing ---------- */
+.products-container .variant-panel-main { flex: 1; min-width: 0; }
+
+.products-container .variant-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.products-container .variant-panel-head .variant-panel-title { margin-bottom: 0; }
+
+.products-container .vm-edit-btn,
+.products-container .vm-cancel,
+.products-container .vm-save,
+.products-container .vm-add-size,
+.products-container .vm-add-color {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.products-container .vm-edit-btn { color: var(--blue-600); border-color: var(--blue-100); background: var(--blue-50); }
+.products-container .vm-save { background: var(--blue-600); border-color: var(--blue-600); color: #ffffff; }
+.products-container .vm-save:disabled,
+.products-container .vm-add-size:disabled { opacity: 0.5; cursor: default; }
+
+.products-container .variant-panel.editing .vm-edit-btn { display: none; }
+
+.products-container .vm-edit-bar {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.products-container .variant-panel.editing .vm-edit-bar { display: flex; }
+
+.products-container .vm-add-group { display: flex; align-items: center; gap: 6px; }
+
+.products-container .vm-new-color,
+.products-container .vm-new-size {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+}
+
+.products-container .vm-new-color { width: 150px; }
+
+.products-container .vm-new-hex {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.products-container .vm-edit-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.products-container .vm-change-note { font-size: 12px; color: var(--muted); }
+
+.products-container .vm-input {
+  width: 58px;
+  padding: 4px 0;
+  border: 1px solid var(--blue-100);
+  border-radius: 8px;
+  background: rgba(34, 197, 94, 0.08);
+  color: var(--mint-600);
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.products-container .vm-input.zero { background: rgba(239, 68, 68, 0.08); color: var(--red-500); }
+.products-container .vm-input.changed { border: 2px solid var(--blue-600); background: var(--blue-50); color: var(--blue-600); }
+
+.products-container .vm-diff {
+  display: block;
+  min-height: 13px;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--blue-600);
+}
+
+.products-container .vm-plus {
+  width: 58px;
+  padding: 3px 0;
+  border: 1px dashed var(--blue-300);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.products-container .vm-plus:hover { color: var(--blue-600); border-color: var(--blue-600); }

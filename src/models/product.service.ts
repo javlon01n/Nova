@@ -129,6 +129,7 @@ public async createNewProduct(input: ProductInput): Promise<Product> {
     try {
         if (!input.productVariants?.length)
             throw new Errors(HttpCode.BAD_REQUEST, Message.NO_VARIANTS);
+        input.productVariants = normalizeVariants(input.productVariants);
         assertNoDuplicateVariants(input.productVariants);
 
         (input as ProductInput & { productLeftCount: number }).productLeftCount =
@@ -149,7 +150,10 @@ public async updateChosenProduct(
 ): Promise<Product> {
     // stringni object idga o'tkazamiz
     id = shapeIntoMongooseObjectId(id);
-    if (input.productVariants) assertNoDuplicateVariants(input.productVariants);
+    if (input.productVariants !== undefined) {
+        input.productVariants = normalizeVariants(input.productVariants);
+        assertNoDuplicateVariants(input.productVariants);
+    }
     if (input.productVariants)
         (input as ProductUpdateInput & { productLeftCount: number }).productLeftCount =
             sumVariantStock(input.productVariants);
@@ -211,12 +215,31 @@ public async restoreVariantStock(
 }
 }
 
-// bitta mahsulotda bir xil o'lcham + rang faqat bir marta bo'lishi kerak:
+// variantlarni tekshirib, faqat kerakli maydonlarni qoldiradi (admin paneldan keladi)
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+function normalizeVariants(raw: unknown): ProductVariant[] {
+    if (!Array.isArray(raw) || raw.length === 0 || raw.length > 200)
+        throw new Errors(HttpCode.BAD_REQUEST, Message.NO_VARIANTS);
+    return raw.map((v: any) => {
+        const stock = Number(v?.stock);
+        const color = typeof v?.color === "string" ? v.color.trim() : "";
+        if (
+            !Object.values(ProductSize).includes(v?.size) ||
+            !color || color.length > 40 ||
+            typeof v?.colorHex !== "string" || !HEX_RE.test(v.colorHex) ||
+            !Number.isInteger(stock) || stock < 0 || stock > 100000
+        )
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
+        return { size: v.size, color, colorHex: v.colorHex.toLowerCase(), stock };
+    });
+}
+
+// bitta mahsulotda bir xil o'lcham + rang (nom va rang kodi) faqat bir marta bo'lishi kerak:
 // sotuvda stock faqat birinchi mos qatordan ayiriladi, takror qator "yolg'on" qoldiq ko'rsatadi
 function assertNoDuplicateVariants(variants: ProductVariant[]): void {
     const seen = new Set<string>();
     for (const variant of variants) {
-        const key = `${variant.size}|${String(variant.color ?? "").trim().toLowerCase()}`;
+        const key = `${variant.size}|${String(variant.color ?? "").trim().toLowerCase()}|${String(variant.colorHex ?? "").toLowerCase()}`;
         if (seen.has(key)) throw new Errors(HttpCode.BAD_REQUEST, Message.DUPLICATE_VARIANT);
         seen.add(key);
     }
