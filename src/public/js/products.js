@@ -182,6 +182,28 @@ function initCatalogTable() {
         return Array.from(tbody.querySelectorAll(".product-row"));
     }
 
+    // each product row is followed by its (hidden) size x color detail row
+    function detailRowOf(row) {
+        const next = row.nextElementSibling;
+        return next && next.classList.contains("variant-detail-row") ? next : null;
+    }
+
+    function syncDetailRows() {
+        allRows().forEach((row) => {
+            const detail = detailRowOf(row);
+            if (detail) detail.style.display = row.style.display !== "none" && row.classList.contains("expanded") ? "" : "none";
+        });
+    }
+
+    tbody.addEventListener("click", (e) => {
+        const toggle = e.target.closest(".variant-toggle");
+        if (!toggle) return;
+        const row = toggle.closest(".product-row");
+        const expanded = row.classList.toggle("expanded");
+        toggle.setAttribute("aria-expanded", String(expanded));
+        syncDetailRows();
+    });
+
     function applyTableState() {
         const search = searchInput.value.trim().toLowerCase();
         const collection = collectionSelect.value;
@@ -209,7 +231,11 @@ function initCatalogTable() {
                 const bv = Number(b.dataset[field]);
                 return dir === "asc" ? av - bv : bv - av;
             });
-            filtered.forEach((row) => tbody.appendChild(row));
+            filtered.forEach((row) => {
+                const detail = detailRowOf(row);
+                tbody.appendChild(row);
+                if (detail) tbody.appendChild(detail);
+            });
         }
 
         // remembered so "Select all N products" can reach rows beyond the current page
@@ -223,6 +249,7 @@ function initCatalogTable() {
 
         rows.forEach((row) => { row.style.display = "none"; });
         pageRows.forEach((row) => { row.style.display = ""; });
+        syncDetailRows();
 
         document.getElementById("pageRangeStart").textContent = total === 0 ? 0 : startIdx + 1;
         document.getElementById("pageRangeEnd").textContent = Math.min(startIdx + perPage, total);

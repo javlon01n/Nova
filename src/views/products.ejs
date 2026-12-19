@@ -54,6 +54,25 @@
               }));
           };
 
+          // unique colors of a product (by name), in first-seen order
+          const uniqueColors = (variants) => {
+            const seen = {};
+            (variants || []).forEach((v) => {
+              const key = (v.color || '').trim().toLowerCase();
+              if (key && !seen[key]) seen[key] = { color: v.color, colorHex: v.colorHex };
+            });
+            return Object.values(seen);
+          };
+          // stock[color][size] for the size x color table (summed if a color is entered twice)
+          const stockMatrix = (variants) => {
+            const m = {};
+            (variants || []).forEach((v) => {
+              const key = (v.color || '').trim().toLowerCase();
+              m[key] = m[key] || {};
+              m[key][v.size] = (m[key][v.size] || 0) + (v.stock || 0);
+            });
+            return m;
+          };
           const statusLabel = { PROCESS: 'Active', PAUSE: 'Paused', DELETE: 'Deleted' };
           const statusPillClass = { PROCESS: 'ok', PAUSE: 'warn', DELETE: 'danger' };
           const collectionOptions = [
@@ -146,7 +165,8 @@
                 <th scope="col">Product</th>
                 <th scope="col">Collection</th>
                 <th scope="col">Category</th>
-                <th scope="col">Sizes / Colors</th>
+                <th scope="col">Sizes</th>
+                <th scope="col">Colors</th>
                 <th scope="col">Price</th>
                 <th scope="col">Stock</th>
                 <th scope="col">Status</th>
@@ -184,39 +204,44 @@
               </td>
               <td><span class="collection-pill <%= value.productCollection.toLowerCase() %>"><%=value.productCollection %></span></td>
               <td><span class="category-pill"><%=value.productCategory || 'CLOTHING' %></span></td>
+              <% const sizeGroups = groupBySize(value.productVariants);
+                 const colors = uniqueColors(value.productVariants);
+                 const soldOutSizes = sizeGroups.filter((g) => g.total === 0).length;
+                 const variantCount = (value.productVariants || []).length;
+                 const stockLevel = value.productLeftCount <= 0 ? 'none' : (soldOutSizes > 0 || value.productLeftCount < 10 ? 'low' : 'ok');
+                 const barWidth = Math.min(100, Math.round((value.productLeftCount || 0) / 80 * 100)); %>
               <td>
-                <div class="size-group-list">
-                  <% groupBySize(value.productVariants).forEach((group) => { %>
-                    <div class="size-group">
-                      <span class="size-badge">
-                        <%= group.size %> <b><%= group.total %></b>
-                      </span>
-                      <div class="size-group-colors">
-                        <% group.colors.forEach((variant) => { %>
-                          <span class="color-chip">
-                            <i class="chip-swatch" style="background:<%= variant.colorHex %>"></i>
-                            <%= variant.color %> <b>&times;<%= variant.stock %></b>
-                          </span>
-                        <% }) %>
-                      </div>
-                    </div>
+                <div class="size-chips">
+                  <% sizeGroups.forEach((group) => { %>
+                    <span class="size-chip <%= group.total === 0 ? 'out' : '' %>" title="<%= group.size %>: <%= group.total %> left"><%= group.size %> <b><%= group.total %></b></span>
                   <% }) %>
                 </div>
               </td>
+              <td>
+                <div class="color-dots">
+                  <% colors.slice(0, 4).forEach((c) => { %>
+                    <i class="color-dot" style="background:<%= c.colorHex %>" title="<%= c.color %>"></i>
+                  <% }) %>
+                  <% if (colors.length > 4) { %><span class="color-more">+<%= colors.length - 4 %></span><% } %>
+                </div>
+              </td>
               <td class="cell-price">$<%=value.productPrice  %></td>
-              <% const variantCount = (value.productVariants || []).length; %>
               <td>
                 <div class="stock-cell">
-                  <span class="stock-units <%= value.productLeftCount > 0 ? 'has-stock' : 'no-stock' %>">
-                    <%= value.productLeftCount %>
+                  <span class="stock-units <%= stockLevel %>"><%= value.productLeftCount %></span>
+                  <span class="stock-bar"><i class="<%= stockLevel %>" style="width:<%= barWidth %>%"></i></span>
+                  <span class="stock-variants">
+                    <%= soldOutSizes > 0 ? soldOutSizes + (soldOutSizes === 1 ? ' size' : ' sizes') + ' sold out' : variantCount + (variantCount === 1 ? ' variant' : ' variants') %>
                   </span>
-                  <span class="stock-variants"><%= variantCount %> variant<%= variantCount === 1 ? '' : 's' %></span>
                 </div>
               </td>
               <td>
                 <span class="status-pill <%= statusPillClass[value.productStatus] || 'warn' %>"><%= statusLabel[value.productStatus] || value.productStatus %></span>
               </td>
               <td class="cell-action">
+                <button type="button" class="variant-toggle" aria-label="Show stock by size and color" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
                 <div class="action-menu">
                   <button type="button" class="kebab-btn" aria-label="Product actions">
                     <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
@@ -228,6 +253,46 @@
                   </div>
                 </div>
               </td>
+              </tr>
+              <tr class="variant-detail-row" style="display:none">
+                <td colspan="11">
+                  <% const matrix = stockMatrix(value.productVariants); %>
+                  <div class="variant-panel">
+                    <div>
+                      <div class="variant-panel-title">Stock by size &amp; color</div>
+                      <table class="variant-matrix">
+                        <thead>
+                          <tr>
+                            <th></th>
+                            <% sizeGroups.forEach((g) => { %><th><%= g.size %></th><% }) %>
+                            <th class="total">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <% colors.forEach((c) => { const row = matrix[c.color.trim().toLowerCase()] || {}; let rowTotal = 0; %>
+                          <tr>
+                            <td class="vm-color"><i class="color-dot" style="background:<%= c.colorHex %>"></i><%= c.color %></td>
+                            <% sizeGroups.forEach((g) => { const n = row[g.size]; if (n !== undefined) rowTotal += n; %>
+                              <td><% if (n === undefined) { %><span class="vm-cell na">—</span><% } else { %><span class="vm-cell <%= n > 0 ? 'has' : 'zero' %>"><%= n %></span><% } %></td>
+                            <% }) %>
+                            <td class="vm-total"><%= rowTotal %></td>
+                          </tr>
+                          <% }) %>
+                          <tr class="vm-sum">
+                            <td class="vm-color">Total</td>
+                            <% sizeGroups.forEach((g) => { %><td><%= g.total %></td><% }) %>
+                            <td class="vm-total"><%= value.productLeftCount %></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <% if (soldOutSizes > 0) { %>
+                    <div class="variant-warn">
+                      &#9888; Sold out: <%= sizeGroups.filter((g) => g.total === 0).map((g) => g.size).join(', ') %>
+                    </div>
+                    <% } %>
+                  </div>
+                </td>
               </tr>
             <% }) %>
             </tbody>
