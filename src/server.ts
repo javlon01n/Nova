@@ -14,9 +14,7 @@ import app from "./app"
 });
 
 
-mongoose.set('strictQuery', true); // ← shu qatorni qo'shing
-mongoose.connect(process.env.MONGO_URL as string, {})
-    .then(() => {  })
+mongoose.set('strictQuery', true);
 
 
 //TSP 1

@@ -59,6 +59,8 @@ restaurantController.processSignup = async (
         } as MemberInput;
         if (!newMember.memberNick || !newMember.memberPhone || typeof newMember.memberPassword !== "string" || !newMember.memberPassword)
             throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
+        if (newMember.memberPassword.length < 6 || newMember.memberPassword.length > 128)
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WEAK_PASSWORD);
         newMember.memberImage = file?.path;
         newMember.memberType = MemberType.RESTAURANT
         const result = await memberService.processSignup(newMember);

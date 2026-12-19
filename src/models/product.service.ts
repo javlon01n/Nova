@@ -10,7 +10,7 @@ import {
      from "../libs/types/product";
 import productModel from "../schema/product.model";
 import { T } from "../libs/types/common";
-import { ObjectId } from "mongoose"
+import mongoose, { ObjectId } from "mongoose"
 import ViewService from './View.service';
 import { ViewInput } from "../libs/types/view";
 import { ViewGroup } from "../libs/enums/view.enum";
@@ -71,6 +71,7 @@ public async getProduc(
     memberId: ObjectId | null,
     id: string
 ): Promise<Product> {
+    if (!mongoose.isValidObjectId(id)) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
     const productId = shapeIntoMongooseObjectId(id);
 
     let result = await this.productModel

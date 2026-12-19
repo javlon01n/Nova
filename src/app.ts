@@ -27,6 +27,8 @@ const store = new MongoDBStore({
 /**  1-ENTRANCE **/
 const app = express();
 app.disable("x-powered-by"); // server Express ekanini oshkor qilmaymiz
+// nginx / hosting proksi ortida: haqiqiy IP (rate limit uchun) va secure cookie ishlashi uchun
+if (isProduction() || process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY ?? 1));
 app.use(securityHeaders);
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static("./uploads", { dotfiles: "deny", index: false }));

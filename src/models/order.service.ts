@@ -13,6 +13,7 @@ import mongoose from "mongoose";
 
 const MAX_ORDER_ITEMS = 50;
 const MAX_ITEM_QUANTITY = 100;
+const MAX_OPEN_ORDERS = 10; // to'lanmagan (PAUSE) orderlar soni: stockni band qilib qo'yishdan himoya
 
 // user o'zi qaysi statusga o'tkaza oladi: { yangi status: [qaysi statusdan] }
 // (masalan FINISH bo'lgan orderni qayta PROCESS qilib ball yig'ib bo'lmaydi)
@@ -41,6 +42,12 @@ class OrderService {
 ): Promise<Order> {
     const memberId = shapeIntoMongooseObjectId(member._id);
     input = this.validateOrderItems(input);
+
+    const openOrders = await this.orderModel
+        .countDocuments({ memberId: memberId, orderStatus: OrderStatus.PAUSE })
+        .exec();
+    if (openOrders >= MAX_OPEN_ORDERS)
+        throw new Errors(HttpCode.TOO_MANY_REQUESTS, Message.TOO_MANY_OPEN_ORDERS);
 
     try {
         // narx frontenddan emas, bazadagi productdan olinadi
@@ -209,6 +216,7 @@ private async recordOrderItem(
                     as: "memberData",
                 },
             },
+            { $project: { "memberData.memberPassword": 0 } },
         ])
         .exec();
     if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
@@ -243,6 +251,15 @@ private async recordOrderItem(
 
     if (orderStatus === OrderStatus.PROCESS) {
         await this.memberService.addUserPoint(member, 1);
+    }
+    // bekor qilingan (DELETE) orderdagi mahsulotlar stockga qaytadi
+    if (orderStatus === OrderStatus.DELETE) {
+        const items = await this.orderItemModel
+            .find({ orderId: orderId, itemStatus: { $ne: OrderStatus.CANCEL } })
+            .exec();
+        for (const it of items) {
+            await this.productService.restoreVariantStock(it.productId, it.productSize, it.productColor, it.itemQuantity);
+        }
     }
     return result;
 }
@@ -295,6 +312,9 @@ private async recordOrderItem(
 
     const result = await this.orderItemModel.findByIdAndDelete(itemId).exec();
     if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
+    if (result.itemStatus !== OrderStatus.CANCEL) {
+        await this.productService.restoreVariantStock(result.productId, result.productSize, result.productColor, result.itemQuantity);
+    }
 
     const remaining = await this.orderItemModel.find({ orderId: order._id }).exec();
     if (remaining.length === 0) {

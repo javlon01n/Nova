@@ -58,7 +58,7 @@ class MemberService {
             { memberNick: 1, memberPassword: 1, memberStatus: 1}
         )
         .exec();
-        if (!member) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK);
+        if (!member) throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
         else if (member.memberStatus === MemberStatus.BLOCK) {
             throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
         }
@@ -219,7 +219,7 @@ class MemberService {
             { memberNick: 1, memberPassword: 1} // PROJECTION
         )
         .exec();
-        if (!member) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK);
+        if (!member) throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
 
         const isMatch = await bcrypt.compare(
             input.memberPassword,

@@ -54,6 +54,8 @@ memberController.signup = async (req: Request, res: Response) => {
         } as MemberInput;
         if (!input.memberNick || !input.memberPhone || typeof input.memberPassword !== "string" || !input.memberPassword)
             throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
+        if (input.memberPassword.length < 6 || input.memberPassword.length > 128)
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WEAK_PASSWORD);
 
         const result: Member = await memberService.signup(input);
         const token = await authService.createToken(result);

@@ -18,9 +18,11 @@ export enum Message {
 
     USED_NICK_PHONE = "You are inserting already used nick or phone!",
     TOKEN_CRETION_FILED = "Token creation error!",
-    NO_MEMBER_NICK = "No member with that member nick!",
+    NO_MEMBER_NICK = "Wrong nick or password, please try again!",
     BLOCKED_USER = "You have been blocked, contact restaurant!",
-    WRONG_PASSWORD = "Wrong password, please try again!",
+    WRONG_PASSWORD = "Wrong nick or password, please try again!",
+    WEAK_PASSWORD = "Password must be at least 6 characters!",
+    TOO_MANY_OPEN_ORDERS = "You have too many unpaid orders, please finish or delete them first!",
     NOT_AUTHENTICATED = "You are not authenticated, please login first!",
     GOOGLE_AUTH_FAILED = "Google authentication failed, please try again!",
     WRONG_INPUT = "Please provide valid inputs!",
@@ -37,7 +39,7 @@ class Errors extends Error {
 
     static standard = {
         code: HttpCode.INTERNAL_SERVER_ERROR,
-        Message: Message.SOMETHING_WENT_WRONG,
+        message: Message.SOMETHING_WENT_WRONG,
     }
 
     constructor(statusCode: HttpCode, statusMessage: Message) {

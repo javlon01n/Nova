@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "This is nova project backend",
   "main": "src/server.ts",
-    "scripts": {
+  "scripts": {
     "start": "ts-node src/server.ts",
     "start:dev": "nodemon --exec ts-node src/server.ts",
     "build": "tsc",
@@ -20,14 +20,14 @@
     "cors": "^2.8.6",
     "dotenv": "^16.0.0",
     "ejs": "^3.1.6",
-    "express": "^4.17.3",
+    "express": "^4.22.3",
     "express-session": "^1.17.3",
-    "jsonwebtoken": "^8.5.1",
+    "jsonwebtoken": "^9.0.3",
     "moment": "^2.29.4",
     "mongodb": "^3.2.6",
     "mongoose": "^6.2.9",
     "morgan": "^1.10.0",
-    "multer": "^1.4.5-lts.1",
+    "multer": "^2.5.0",
     "uuid": "^8.3.2"
   },
   "devDependencies": {
