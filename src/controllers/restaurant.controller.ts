@@ -38,7 +38,7 @@ restaurantController.getSignup = (req: Request, res: Response) => {
 restaurantController.getLogin = (req: Request, res: Response) => {
     try {
         console.log("getLogin");
-        res.render("Login");
+        res.render("login");
     } catch (err) {
         console.log("Error, getLogin", err);
         res.redirect("/admin");
