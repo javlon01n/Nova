@@ -41,18 +41,33 @@ is absent.
 - **Tables:** `--paper` rows, `--line` dividers, `--ink` text, status pills colored by enum value (PROCESS =
   mint, PAUSE = yellow, DELETE/BLOCK = red).
 - **Forms:** inputs = `--paper-2` fill, `1px solid --line`, `--r-sm` radius, focus ring `--blue-400`.
+- **Eyebrow / kicker labels** (`.eyebrow-lbl`, `.auth-eyebrow`): the one recurring small-label pattern in the
+  system — uppercase, 12–13px, `700` weight, `+0.06em` tracking, `--blue-600` (or `--blue-400` on dark surfaces).
+  Used once per section head, never stacked as decoration.
+- **Grouped list rows** (e.g. Catalog's size/color breakdown, Orders' sold/returned rows, Members' contact
+  messages): separate rows with a single `1px solid --line` bottom hairline, not zebra-striped backgrounds and
+  never a colored border-left/right accent. Unread/new state is carried by weight (`700`→`800`) plus a small
+  `--blue-600` dot, not by a colored bar or background tint.
+- **Display headings** (`.page-title`, `.banner-title`, `.auth-title`): `800` weight, `-0.015em` to `-0.02em`
+  tracking (larger sizes pull tighter).
+- **Dark mode:** `[data-theme="dark"]` overrides `--ink/--muted/--paper/--paper-2/--line/--nav-bg` and the
+  pastel `-50/-100` tints to translucent versions of the same hue; accent (`-500/-600/-700`) tokens are
+  unchanged across themes. Toggled via a nav button, persisted in `localStorage`.
 
 ## Component language (Auth surfaces: login, signup)
 
-Ported verbatim from the storefront's own `AuthLayout` + `NovaIntro`, because this is the exact asset real
-NOVA customers already see at login — the highest-leverage consistency win available.
+The stage reuses the admin dashboard's own particle-sphere animation (`particle-sphere.js`, mouse-reactive
+orbiting sphere) rather than a separate intro sequence — one animation asset, two contexts.
 
-- Split screen ≥900px: 58% animated stage (`nova-intro`) + 42% form panel; stage hides <900px.
-- Stage: dark radial-navy ground (`#050b19` + two navy radial blooms), a canvas-drawn comet/starfield implosion
-  that resolves into a gradient-stroked NOVA wordmark (loops every ~9.6s), plus CSS-animated twinkling stars and
-  three shooting-star streaks.
+- Split screen ≥900px: 58% animated stage + 42% form panel; stage hides <900px. A gradient "NOVA" wordmark
+  brand mark sits top-left, floating over the whole page (not just the stage).
+- Page background (not just the stage) is the sphere's own multi-radial nebula gradient — blue bottom-left,
+  gold/coral top-right, violet-navy base — so the stage and form panel read as one continuous surface, not two
+  mismatched halves. A single inset vignette (`box-shadow` on `.auth-page::after`) unifies the edges.
 - Form card: `rgba(18,20,34,.55)` glass, `blur(24px)`, `1px solid rgba(255,255,255,.08)`, `24px` radius, white
-  text, inputs on `rgba(255,255,255,.04)`, submit = light gradient pill (`#eef3ff → #cddcff`) on dark ink text.
+  text, inputs on `rgba(255,255,255,.04)`. Submit button = warm gradient pill (`#8b6fea → #ec5fa0 → #ff9a4d`,
+  violet→pink→gold) pulled from the sphere's own particle palette, white text — the one deliberate warm accent
+  against an otherwise cool/dark product, reserved for the primary CTA only.
 
 ## What NOT to reinvent
 

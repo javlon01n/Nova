@@ -3,6 +3,16 @@ dotenv.config();
 import mongoose from "mongoose";
 import app from "./app"
 
+// maxfiy kalitlar bo'lmasa yoki juda qisqa bo'lsa server ishga tushmaydi
+// (aks holda token "undefined" degan kalit bilan imzolanib qolardi)
+["SECRET_TOKEN", "SESSION_SECRET", "MONGO_URL"].forEach((key) => {
+    const value = process.env[key];
+    if (!value || (key !== "MONGO_URL" && value.length < 16)) {
+        console.error(`ERROR: .env dagi ${key} yo'q yoki juda qisqa (kamida 16 belgi)!`);
+        process.exit(1);
+    }
+});
+
 
 mongoose.set('strictQuery', true); // ← shu qatorni qo'shing
 mongoose.connect(process.env.MONGO_URL as string, {})

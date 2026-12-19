@@ -1,0 +1,215 @@
+.orders-container {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.orders-container a {
+  text-decoration: none;
+}
+
+.orders-container .orders-frame {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.orders-container .board {
+  position: relative;
+  margin-top: 40px;
+  width: 100%;
+  max-width: 1300px;
+  padding: 0 24px 80px;
+  display: flex;
+  flex-direction: column;
+}
+
+.orders-container .section-head {
+  margin: 36px 0 14px;
+}
+
+.orders-container .page-title {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.orders-container .page-title.small {
+  font-size: 20px;
+}
+
+.orders-container .table-panel {
+  padding: 8px 24px 20px;
+  overflow-x: auto;
+}
+
+.orders-container .table {
+  margin-bottom: 0;
+  border-color: var(--line);
+}
+
+.orders-container .table thead th {
+  border-bottom: none;
+  border-top: none;
+  background: var(--blue-50);
+  font-family: "Poppins", sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--blue-700);
+  padding: 15px 18px;
+  white-space: nowrap;
+}
+
+.orders-container .table thead tr th:first-child {
+  border-top-left-radius: var(--r-sm);
+  border-bottom-left-radius: var(--r-sm);
+}
+
+.orders-container .table thead tr th:last-child {
+  border-top-right-radius: var(--r-sm);
+  border-bottom-right-radius: var(--r-sm);
+}
+
+.orders-container .table td {
+  border-color: var(--line);
+  padding: 14px 18px;
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.orders-container .table td,
+.orders-container .table th {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.orders-container .table td.cell-name {
+  text-align: left;
+}
+
+.orders-container .table td.cell-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue-700);
+}
+
+.orders-container .table td.cell-reason {
+  max-width: 220px;
+  color: var(--muted);
+  font-style: italic;
+  white-space: normal;
+}
+
+.orders-container .table td.cell-datetime {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.orders-container tr.row-returned td {
+  color: var(--muted);
+}
+
+.orders-container tr.row-returned .product-cell span {
+  text-decoration: line-through;
+  text-decoration-color: var(--red-500);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.orders-container tr.row-returned .product-thumb {
+  opacity: 0.7;
+}
+
+.orders-container tr.row-returned .variant-tag {
+  opacity: 0.65;
+}
+
+.orders-container .returned-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--pink-100);
+  color: var(--red-500);
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.orders-container .table tbody tr {
+  transition: background 0.15s;
+}
+
+.orders-container .table tbody tr:nth-child(even) {
+  background: var(--blue-50);
+}
+
+.orders-container .table.table-hover tbody tr:hover {
+  background: var(--blue-100);
+}
+
+.orders-container .product-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.orders-container .product-thumb {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+
+.orders-container .product-cell span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.orders-container .variant-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.orders-container .variant-tag {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.orders-container .empty-state {
+  padding: 40px 0 30px;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+  color: var(--muted);
+  font-size: 14px;
+}

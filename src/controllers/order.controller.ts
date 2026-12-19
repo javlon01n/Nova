@@ -5,10 +5,23 @@ import Errors, { HttpCode } from "../libs/Errors";
 import OrderService from "../models/order.service";
 import { OrderInquiry, OrderItemUpdateInput, OrderUpdateInput } from "../libs/types/order";
 import { OrderStatus } from "../libs/enums/order.enum";
+import { toPositiveInt } from "../libs/utils/security";
 
 const orderService = new OrderService();
 
 const orderController: T = {};
+/** SSR */
+orderController.getAllOrdersAdmin = async (req: ExtendeRequest, res: Response) => {
+    try {
+        console.log("getAllOrdersAdmin");
+        const data = await orderService.getAllOrdersAdmin();
+        res.render("orders", { orders: data });
+    } catch (err) {
+        console.log("Error, getAllOrdersAdmin", err);
+        res.redirect("/admin/login");
+    }
+};
+
 orderController.createOrder = async (req: ExtendeRequest, res: Response) => {
     try {
         console.log("createOrder");
@@ -27,9 +40,9 @@ orderController.getMyOrders = async (req: ExtendeRequest, res: Response) => {
         console.log("getMyOrders");
         const { page, limit, orderStatus } = req.query;
         const inquiry: OrderInquiry = {
-             page: Number(page),
-             limit: Number(limit),
-             orderStatus: orderStatus as OrderStatus,
+             page: toPositiveInt(page, 1, 1000),
+             limit: toPositiveInt(limit, 10, 100),
+             orderStatus: String(orderStatus) as OrderStatus,
         };
         console.log("inquiry",inquiry);
         const result = await orderService.getMyOrders(req.member, inquiry)

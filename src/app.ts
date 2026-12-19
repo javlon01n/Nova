@@ -5,7 +5,9 @@ import router from "./router";
 import routerAdmin from "./router-admin"; 
 import morgan from "morgan"
 import cookieParser from "cookie-parser";
-import { MORGAN_FORMAT } from "./libs/config";
+import { MORGAN_FORMAT, getAllowedOrigins, isProduction } from "./libs/config";
+import { securityHeaders, sanitizeRequest } from "./libs/utils/security";
+import Errors from "./libs/Errors";
 
 
 import session from "express-session";
@@ -24,17 +26,25 @@ const store = new MongoDBStore({
 //Expressni 4ta bo'lomi mavjud
 /**  1-ENTRANCE **/
 const app = express();
+app.disable("x-powered-by"); // server Express ekanini oshkor qilmaymiz
+app.use(securityHeaders);
 app.use(express.static(path.join(__dirname, "public")));
-app.use("/uploads", express.static("./uploads"));
-app.use(express.urlencoded({ extended: true}));
-app.use(express.json());
+app.use("/uploads", express.static("./uploads", { dotfiles: "deny", index: false }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+app.use(express.json({ limit: "1mb" }));
 app.use(
  cors({
     credentials: true,
-    origin: true,
+    // origin: true har qanday saytga cookie bilan so'rov yuborishga ruxsat berardi,
+    // endi faqat bizning frontend manzillarimizga ruxsat
+    origin: function (origin, callback) {
+        if (!origin || getAllowedOrigins().includes(origin)) callback(null, true);
+        else callback(null, false);
+    },
  })
 );
 app.use(cookieParser());
+app.use(sanitizeRequest); // NoSQL injection ($ne, $gt ...) dan himoya
 app.use(morgan(MORGAN_FORMAT));
 
 // cache-busts /css and /js asset links on every server (re)start, so
@@ -45,12 +55,16 @@ app.locals.assetVersion = Date.now();
 app.use(
     session({
         secret: String(process.env.SESSION_SECRET),
+        name: "nova.sid",
         cookie: {
             maxAge: 1000 * 3600 * 6, //6h
+            httpOnly: true, // JS orqali o'g'irlab bo'lmaydi
+            sameSite: "lax", // boshqa saytdan POST (CSRF) qilinganda cookie yuborilmaydi
+            secure: isProduction(),
         },
         store: store,
-        resave: true,
-        saveUninitialized: true,
+        resave: false,
+        saveUninitialized: false,
     })
 );
 app.use(function(req, res, next) {
@@ -66,5 +80,16 @@ app.set("view engine", "ejs");
 /** 4-ROUTERS **/
 app.use("/admin", routerAdmin) // SSR: EJS
 app.use("/", router)  //  SPA: REACT, Middleware Design pattern
+
+/** 5-ERROR HANDLER **/
+// multer (katta fayl) va boshqa kutilmagan xatolarda stack trace ni foydalanuvchiga ko'rsatmaymiz
+app.use(function (err: any, req: express.Request, res: express.Response, next: express.NextFunction) {
+    console.log("Error, app:", err?.message ?? err);
+    if (res.headersSent) return next(err);
+    if (err instanceof Errors) return res.status(err.code).json(err);
+    if (err?.name === "MulterError") return res.status(400).json({ code: 400, message: err.message });
+    if (err?.type === "entity.too.large") return res.status(413).json({ code: 413, message: "Payload too large!" });
+    res.status(Errors.standard.code).json(Errors.standard);
+});
 
 export default app;

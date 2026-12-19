@@ -5,6 +5,7 @@ import ProductService from '../models/product.service';
 import { ProductInput, ProductInquiry, ProductVariant } from '../libs/types/product';
 import { AdminRequest, ExtendeRequest } from '../libs/types/member';
 import { ProductCategory, ProductCollection } from '../libs/enums/product.enum';
+import { toPositiveInt } from '../libs/utils/security';
 
 const productService = new ProductService();
 
@@ -17,16 +18,16 @@ productController.getProducts = async (req: Request, res: Response) => {
         const { page, limit, order, productCollection, productCategory, search, onSale } = req.query;
         const inquiry: ProductInquiry = {
             order: String(order),
-            page: Number(page),
-            limit: Number(limit),
+            page: toPositiveInt(page, 1, 1000),
+            limit: toPositiveInt(limit, 8, 100), // limit=99999999 bilan serverni yuklab bo'lmaydi
         };
-        if (productCollection) {
+        if (Object.values(ProductCollection).includes(productCollection as ProductCollection)) {
             inquiry.productCollection = productCollection as ProductCollection
         }
-        if (productCategory) {
+        if (Object.values(ProductCategory).includes(productCategory as ProductCategory)) {
             inquiry.productCategory = productCategory as ProductCategory
         }
-        if (search) inquiry.search = String(search);
+        if (typeof search === "string" && search) inquiry.search = search;
         if (onSale === "true") inquiry.onSale = true;
 
         const result = await productService.getProducts(inquiry)
@@ -80,7 +81,6 @@ productController.createNewProduct = async (
 ) => {
     try {
         console.log("createNewProduct");
-        console.log("req.body:", req.body);
         if (!req.files?.length)
             throw new Errors(HttpCode.INTERNAL_SERVER_ERROR, Message.CREATE_FAILED);
 

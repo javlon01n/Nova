@@ -4,8 +4,11 @@
 
 <body>
   <div class="auth-page">
+    <a class="auth-brand" href="/admin">NOVA <span class="auth-brand-tag">Admin</span></a>
     <div class="auth-stage">
-      <%- include('includes/nova-intro') %>
+      <div class="auth-sphere">
+        <canvas id="particleSphere" aria-hidden="true"></canvas>
+      </div>
     </div>
 
     <div class="auth-panel">
@@ -62,14 +65,13 @@
         <button class="auth-submit" name="signup" type="submit">Create account</button>
 
         <p class="auth-switch">
-          Already set up? <a href="/admin/login">Sign in</a><br />
-          <a href="/admin">← Back to home</a>
+          Already set up? <a href="/admin/login">Sign in</a>
         </p>
       </form>
     </div>
   </div>
 
-  <script type="text/javascript" src="/js/nova-intro.js?v=<%= assetVersion %>"></script>
+  <script type="text/javascript" src="/js/particle-sphere.js?v=<%= assetVersion %>"></script>
   <script type="text/javascript" src="/js/signup.js?v=<%= assetVersion %>"></script>
 </body>
 

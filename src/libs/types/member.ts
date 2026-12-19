@@ -40,6 +40,10 @@ export interface LoginInput {
 }
 
 export interface GoogleLoginInput {
+    credential: string; // Google Identity Services bergan ID token
+}
+
+export interface GoogleProfile {
     email: string;
     name?: string;
     picture?: string;

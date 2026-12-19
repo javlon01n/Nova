@@ -4,12 +4,30 @@ import MemberService from '../models/member.service';
 import { ExtendeRequest, GoogleLoginInput, LoginInput, Member, MemberInput, MemberUpdateInput } from '../libs/types/member';
 import Errors, { HttpCode, Message } from '../libs/Errors';
 import AuthService from '../models/Auth.service';
-import { AUTH_TIMER } from '../libs/config';
+import { AUTH_COOKIE, AUTH_FLAG_COOKIE, AUTH_TIMER, isProduction } from '../libs/config';
+import { pickStringFields } from '../libs/utils/security';
 
 const memberService = new MemberService();
 const authService = new AuthService();
 
 const memberController: T = {};
+
+// token cookie httpOnly: XSS bo'lsa ham JS uni o'qiy olmaydi.
+// frontend login holatini bilishi uchun alohida "memberAuth" cookie (ichida token yo'q)
+const setAuthCookies = (res: Response, token: string) => {
+    const options = {
+        maxAge: AUTH_TIMER * 3600 * 1000,
+        sameSite: "lax" as const,
+        secure: isProduction(),
+    };
+    res.cookie(AUTH_COOKIE, token, { ...options, httpOnly: true });
+    res.cookie(AUTH_FLAG_COOKIE, "true", { ...options, httpOnly: false });
+};
+
+const clearAuthCookies = (res: Response) => {
+    res.clearCookie(AUTH_COOKIE, { httpOnly: true, sameSite: "lax" });
+    res.clearCookie(AUTH_FLAG_COOKIE, { sameSite: "lax" });
+};
 
 memberController.getRestaurant = async (req: Request, res: Response) => {
     try {
@@ -28,15 +46,20 @@ memberController.getRestaurant = async (req: Request, res: Response) => {
 memberController.signup = async (req: Request, res: Response) => {
     try {
         console.log("signup");
-        const input: MemberInput = req.body,
-        result: Member = await memberService.signup(input);
-        const token = await authService.createToken(result);
-       res.cookie("accessToken", token, {
-        maxAge: AUTH_TIMER * 3600 * 1000,
-        httpOnly: false,
-    });
+        // faqat ruxsat berilgan maydonlar: memberType, memberStatus, memberPoints
+        // kabi maydonlarni foydalanuvchi o'zi yubora olmaydi
+        const input: MemberInput = {
+            ...pickStringFields(req.body, ["memberNick", "memberPhone", "memberEmail", "memberAddress", "memberDesc"], 200),
+            memberPassword: req.body?.memberPassword,
+        } as MemberInput;
+        if (!input.memberNick || !input.memberPhone || typeof input.memberPassword !== "string" || !input.memberPassword)
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
 
-        res.status(HttpCode.CREATED).json({member: result, accessToken: token});
+        const result: Member = await memberService.signup(input);
+        const token = await authService.createToken(result);
+        setAuthCookies(res, token as string);
+
+        res.status(HttpCode.CREATED).json({member: result});
     } catch (err) {
         console.log("Error, signup", err);
         if (err instanceof Errors) res.status(err.code).json(err);
@@ -47,16 +70,16 @@ memberController.signup = async (req: Request, res: Response) => {
 memberController.login = async (req: Request, res: Response) => {
     try {
         console.log("login");
-        const input: LoginInput = req.body,
+        const { memberNick, memberPassword } = req.body ?? {};
+        if (typeof memberNick !== "string" || typeof memberPassword !== "string")
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
+
+        const input: LoginInput = { memberNick, memberPassword },
         result = await memberService.login(input),
         token = await authService.createToken(result);
+        setAuthCookies(res, token as string);
 
-        res.cookie("accessToken", token, {
-        maxAge: AUTH_TIMER * 3600 * 1000,
-        httpOnly: false,
-    });
-
-        res.status(HttpCode.OK).json({member: result, accessToken: token});
+        res.status(HttpCode.OK).json({member: result});
     } catch (err) {
         console.log("Error, login", err);
         if (err instanceof Errors) res.status(err.code).json(err);
@@ -68,15 +91,12 @@ memberController.googleLogin = async (req: Request, res: Response) => {
     try {
         console.log("googleLogin");
         const input: GoogleLoginInput = req.body,
-        result: Member = await memberService.googleLogin(input),
+        profile = await authService.verifyGoogleCredential(input?.credential),
+        result: Member = await memberService.googleLogin(profile),
         token = await authService.createToken(result);
+        setAuthCookies(res, token as string);
 
-        res.cookie("accessToken", token, {
-        maxAge: AUTH_TIMER * 3600 * 1000,
-        httpOnly: false,
-    });
-
-        res.status(HttpCode.OK).json({member: result, accessToken: token});
+        res.status(HttpCode.OK).json({member: result});
     } catch (err) {
         console.log("Error, googleLogin", err);
         if (err instanceof Errors) res.status(err.code).json(err);
@@ -87,7 +107,7 @@ memberController.googleLogin = async (req: Request, res: Response) => {
 memberController.logout = (req: ExtendeRequest, res: Response,) => {
     try {
         console.log("logout");
-        res.cookie("accessToken", null, { maxAge: 0, httpOnly: true });
+        clearAuthCookies(res);
         res.status(HttpCode.OK).json({ logout: true });
     } catch (err) {
         console.log("Error, logout", err);
@@ -128,11 +148,18 @@ memberController.verifyAuth = async (
     next: NextFunction 
 ) => {
     try {
-        const token = req.cookies["accessToken"];
-        if(token) req.member = await authService.checkAuth(token);
+        const token = req.cookies[AUTH_COOKIE];
+        if(token) req.member = await authService.checkAuth(token).catch(() => null);
         if  (!req.member)
             throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
-        
+
+        // token hali amalda bo'lsa ham admin bloklagan/o'chirgan user kira olmasin
+        const isActive = await memberService.isActiveMember(req.member);
+        if (!isActive) {
+            clearAuthCookies(res);
+            throw new Errors(HttpCode.FORBIDDEN, Message.BLOCKED_USER);
+        }
+
         next();
     } catch (err) {
         console.log("Error, verifyAuth", err);
@@ -143,9 +170,15 @@ memberController.verifyAuth = async (
 
 memberController.updateMember = async (req: ExtendeRequest, res: Response) => {
     try {
-        const token = req.cookies["updateMember"];
-        const input: MemberUpdateInput = req.body;
-        if(req.file) input.memberImage = req.file.path.replace(/\\/,"/"); //windowslar uchun  / ni to'g'irlab beradi
+        // faqat profil maydonlari: memberType, memberStatus, memberPoints, memberPassword o'zgartirilmaydi
+        const input: MemberUpdateInput = pickStringFields(
+            req.body,
+            ["memberNick", "memberPhone", "memberAddress", "memberDesc"],
+            200
+        ) as MemberUpdateInput;
+        if (!input.memberNick) delete input.memberNick;
+        if (!input.memberPhone) delete input.memberPhone;
+        if(req.file) input.memberImage = req.file.path.replace(/\\/g,"/"); //windowslar uchun  / ni to'g'irlab beradi
         const result = await memberService.updateMember(req.member, input);
 
         res.status(HttpCode.OK).json(result)
@@ -164,7 +197,7 @@ memberController.retrieveAuth = async (
     next: NextFunction 
   ) => {
     try {
-        const token = req.cookies["accessToken"];
+        const token = req.cookies[AUTH_COOKIE];
         if(token) req.member = await authService.checkAuth(token);
         next();
 

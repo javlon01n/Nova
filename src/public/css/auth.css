@@ -1,17 +1,103 @@
 /* ===================== AUTH PAGES (Login / Signup) ===================== */
 .auth-page {
+  position: relative;
   display: flex;
   flex-direction: row;
   min-height: 100vh;
-  background: radial-gradient(130% 100% at 28% 16%, #14294f 0%, transparent 55%),
-    radial-gradient(110% 110% at 72% 85%, #0c1c3c 0%, transparent 60%), #050b19;
   overflow: hidden;
+  background: radial-gradient(
+      48% 64% at 103% 16%,
+      rgba(255, 158, 58, 0.95),
+      rgba(255, 128, 64, 0.58) 34%,
+      rgba(230, 100, 98, 0.28) 56%,
+      rgba(175, 78, 132, 0.12) 72%,
+      transparent 86%
+    ),
+    radial-gradient(
+      38% 52% at 96% 60%,
+      rgba(225, 100, 122, 0.26),
+      rgba(165, 72, 142, 0.12) 55%,
+      transparent 78%
+    ),
+    radial-gradient(
+      38% 52% at -4% 2%,
+      rgba(58, 148, 255, 0.68),
+      rgba(48, 115, 240, 0.3) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      52% 40% at 52% 108%,
+      rgba(228, 68, 78, 0.44),
+      rgba(155, 58, 112, 0.2) 55%,
+      transparent 78%
+    ),
+    linear-gradient(
+      112deg,
+      #162c5c 0%,
+      #1d316c 30%,
+      #24306c 48%,
+      #2f2f68 62%,
+      #3f2e64 76%,
+      #502e5c 88%,
+      #5a2f54 100%
+    );
+}
+
+.auth-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 22vmin 4vmin rgba(4, 8, 22, 0.5);
+}
+
+.auth-brand {
+  position: absolute;
+  z-index: 6;
+  top: 40px;
+  left: 48px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  text-decoration: none;
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  background: linear-gradient(120deg, #6fa8ff, #b586f7, #ff8bc0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.auth-brand-tag {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .auth-stage {
   position: relative;
   flex: 1 1 58%;
   align-self: stretch;
+}
+
+.auth-sphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.auth-sphere canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: default;
 }
 
 .auth-panel {
@@ -55,9 +141,10 @@
   gap: 8px;
   margin-bottom: 14px;
   font-family: "Poppins", sans-serif;
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--blue-400);
 }
 
@@ -66,7 +153,7 @@
   font-family: "Poppins", sans-serif;
   font-size: 28px;
   font-weight: 800;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: #fff;
 }
 
@@ -114,6 +201,7 @@
   color: #fff;
   font-family: "Poppins", sans-serif;
   font-size: 14px;
+  font-weight: 500;
   outline: none;
   transition: border-color 0.2s, background 0.2s;
 }
@@ -169,7 +257,7 @@
 
 .auth-avatar-field .avatar-upload:hover {
   background: rgba(255, 255, 255, 0.1);
-  border-color: var(--blue-400);
+  border-color: #ec5fa0;
 }
 
 .auth-submit {
@@ -182,15 +270,15 @@
   font-family: "Poppins", sans-serif;
   font-weight: 700;
   font-size: 15px;
-  background: linear-gradient(135deg, #eef3ff, #cddcff);
-  color: #111a33;
-  box-shadow: 0 10px 24px -8px rgba(120, 150, 255, 0.55);
+  background: linear-gradient(120deg, #8b6fea 0%, #ec5fa0 52%, #ff9a4d 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 28px -10px rgba(236, 95, 160, 0.55);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .auth-submit:hover {
   transform: translateY(-1px);
-  box-shadow: 0 14px 30px -8px rgba(120, 150, 255, 0.7);
+  box-shadow: 0 18px 34px -10px rgba(236, 95, 160, 0.7);
 }
 
 .auth-switch {
@@ -220,130 +308,9 @@
   .auth-panel {
     flex: 1 1 100%;
   }
-}
 
-/* ===================== NOVA INTRO (comet/starfield logo reveal) ===================== */
-.nova-intro {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nova-intro::after {
-  content: "";
-  position: absolute;
-  left: 20%;
-  right: 20%;
-  bottom: 12%;
-  height: 90px;
-  border-radius: 50%;
-  background: radial-gradient(50% 100% at 50% 50%, rgba(90, 130, 220, 0.1), transparent 70%);
-  filter: blur(6px);
-  pointer-events: none;
-}
-
-.nova-intro canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.nova-intro .star {
-  position: absolute;
-  border-radius: 50%;
-  background: #dcebff;
-  box-shadow: 0 0 6px 1px rgba(170, 205, 255, 0.8);
-  opacity: 0;
-  animation: novaStarIn 1.4s ease var(--d) forwards,
-    novaTwinkle var(--tw) ease-in-out calc(var(--d) + 1.4s) infinite alternate,
-    novaDrift var(--md) ease-in-out calc(var(--d) + 1.4s) infinite alternate;
-}
-
-@keyframes novaStarIn {
-  to {
-    opacity: var(--o);
-  }
-}
-
-@keyframes novaTwinkle {
-  from {
-    opacity: calc(var(--o) * 0.4);
-  }
-  to {
-    opacity: var(--o);
-  }
-}
-
-@keyframes novaDrift {
-  from {
-    transform: translate(0, 0);
-  }
-  to {
-    transform: translate(var(--mx), var(--my));
-  }
-}
-
-.nova-intro .shoot {
-  position: absolute;
-  width: 120px;
-  height: 1.6px;
-  background: linear-gradient(90deg, transparent, rgba(225, 240, 255, 0.95), transparent);
-  border-radius: 2px;
-  opacity: 0;
-  pointer-events: none;
-  transform: rotate(24deg);
-  animation: novaShootPass var(--sd) linear var(--ss) infinite;
-}
-
-@keyframes novaShootPass {
-  0% {
-    opacity: 0;
-    translate: 0 0;
-  }
-  1.5% {
-    opacity: 0.95;
-  }
-  9% {
-    opacity: 0;
-    translate: 44vw 20vh;
-  }
-  100% {
-    opacity: 0;
-    translate: 44vw 20vh;
-  }
-}
-
-.nova-intro .nova-mark {
-  position: relative;
-  z-index: 5;
-  width: min(64vw, 560px);
-  opacity: 0;
-  transform: scale(0.3);
-  filter: blur(10px) brightness(4) saturate(0.05);
-  will-change: opacity, transform, filter;
-}
-
-.nova-intro .nova-mark.show {
-  opacity: 1;
-  transform: scale(1);
-  filter: blur(0) brightness(1) saturate(1);
-  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 2.9s cubic-bezier(0.25, 0.8, 0.25, 1),
-    filter 2.9s cubic-bezier(0.35, 0.6, 0.2, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nova-intro .star,
-  .nova-intro .shoot {
-    animation: none;
-  }
-  .nova-intro .star {
-    opacity: var(--o);
-  }
-  .nova-intro .nova-mark {
-    transition: none;
+  .auth-brand {
+    top: 28px;
+    left: 28px;
   }
 }

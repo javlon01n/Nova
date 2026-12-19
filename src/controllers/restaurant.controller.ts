@@ -1,24 +1,27 @@
 import   { NextFunction, Request, Response } from 'express';
 import { T } from "../libs/types/common";
 import MemberService from '../models/member.service';
+import MessageService from '../models/message.service';
 import {AdminRequest, LoginInput, MemberInput } from '../libs/types/member';
 import { MemberType } from '../libs/enums/member.enum';
 import Errors, { HttpCode, Message } from '../libs/Errors';
+import { escapeHtml, pickStringFields } from '../libs/utils/security';
 
 
 
 const memberService = new MemberService();
+const messageService = new MessageService();
 
 const restaurantController: T = {};
 
-restaurantController.goHome = (req: Request, res: Response) => {
+restaurantController.goHome = (req: AdminRequest, res: Response) => {
     try {
         console.log("goHome")
-        res.render("home");
-        // responsni turlari: send | json | redirect | end | render
+        if (req.session?.member) res.redirect("/admin/product/all");
+        else res.redirect("/admin/login");
     } catch (err) {
         console.log("Error, goHome", err);
-        res.redirect("/admin");
+        res.redirect("/admin/login");
     }
 };
 
@@ -50,15 +53,22 @@ restaurantController.processSignup = async (
         if (!file)
             throw new Errors(HttpCode.BAD_REQUEST, Message.SOMETHING_WENT_WRONG);
      
-        const newMember: MemberInput = req.body;
+        const newMember: MemberInput = {
+            ...pickStringFields(req.body, ["memberNick", "memberPhone", "memberEmail", "memberAddress", "memberDesc"], 200),
+            memberPassword: req.body?.memberPassword,
+        } as MemberInput;
+        if (!newMember.memberNick || !newMember.memberPhone || typeof newMember.memberPassword !== "string" || !newMember.memberPassword)
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
         newMember.memberImage = file?.path;
         newMember.memberType = MemberType.RESTAURANT
         const result = await memberService.processSignup(newMember);
 
-
-        req.session.member = result;
-        req.session.save(function () {
-            res.redirect("/admin/product/all");  
+        // session fixation dan himoya: login bo'lganda yangi session id
+        req.session.regenerate(function () {
+            req.session.member = result;
+            req.session.save(function () {
+                res.redirect("/admin/product/all");
+            });
         });
 
         
@@ -79,14 +89,19 @@ restaurantController.processLogin = async (
     try {
         console.log("processLogin");
 
-        console.log("body:", req.body);
-        const input: LoginInput = req.body;
-        const result = await memberService.processLogin(input);
-        
+        const { memberNick, memberPassword } = req.body ?? {};
+        if (typeof memberNick !== "string" || typeof memberPassword !== "string")
+            throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_INPUT);
 
-         req.session.member = result;
-        req.session.save(function () {
-            res.redirect("/admin/product/all");
+        const input: LoginInput = { memberNick, memberPassword };
+        const result = await memberService.processLogin(input);
+
+        // session fixation dan himoya: login bo'lganda yangi session id
+        req.session.regenerate(function () {
+            req.session.member = result;
+            req.session.save(function () {
+                res.redirect("/admin/product/all");
+            });
         });
 
        
@@ -115,9 +130,9 @@ restaurantController.getUsers = async (req: Request, res: Response) => {
     try {
         console.log("getUsers");
         const result = await memberService.getUsers();
-        console.log("result:", result);
+        const messages = await messageService.getAllMessagesAdmin();
 
-        res.render("users", { users: result });
+        res.render("users", { users: result, messages: messages });
     } catch (err) {
         console.log("Error, getUsers", err);
         res.redirect("/admin/login");
@@ -144,11 +159,11 @@ restaurantController.checkAuthSession = async (
      try {
         console.log("Error, checkAuthSession");
         if (req.session?.member) 
-            res.send(`<script> alert(" ${req.session.member.memberNick}") </script>`);
+            res.send(`<script> alert(" ${escapeHtml(req.session.member.memberNick)}") </script>`);
         else res.send(`<script> alert(" ${Message.NOT_AUTHENTICATED}") </script>`);
      } catch (err) {
-        console.log("Error, processLogin", err);
-        res.send(err);
+        console.log("Error, checkAuthSession", err);
+        res.status(Errors.standard.code).json(Errors.standard);
     }
 };
 

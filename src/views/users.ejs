@@ -9,10 +9,12 @@
       <a class="brand" href="/admin">
         <span class="brand-mark">NOVA</span>
       </a>
-      <div class="links">
-        <a href="/admin" class="active">Home</a>
-      </div>
+      <div class="links"></div>
       <div class="links account-cluster">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <a href="/admin/signup">Signup</a>
         <a href="/admin/login">Login</a>
       </div>
@@ -28,11 +30,15 @@
         <span class="brand-mark">NOVA</span>
       </a>
       <div class="links">
-        <a href="/admin/">Home</a>
         <a href="/admin/product/all">Catalog</a>
+        <a href="/admin/order/all">Orders</a>
         <a href="/admin/user/all" class="active">Members</a>
       </div>
       <div class="links account-cluster">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <a href="/admin/logout" class="danger" onclick="return confirm('Do you really want to logout?')">Logout</a>
       </div>
     </div>
@@ -101,6 +107,57 @@
           </table>
           <% if (!users.length) { %>
           <div class="empty-state">No members yet.</div>
+          <% } %>
+        </div>
+
+        <%
+          const unreadTotal = messages.filter((m) => !m.isRead).length;
+          const formatMsgDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        %>
+        <div class="section-head">
+          <h2 class="page-title small">Contact messages</h2>
+          <% if (unreadTotal > 0) { %>
+          <span class="status-pill warn"><%= unreadTotal %> new</span>
+          <% } %>
+        </div>
+        <div class="panel table-panel">
+          <table class="table table-hover table-sm">
+            <thead>
+              <tr>
+                <th scope="col">From</th>
+                <th scope="col">Message</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+                <th scope="col"></th>
+              </tr>
+            </thead>
+            <tbody>
+            <% messages.forEach((msg) => { %>
+              <tr class="<%= msg.isRead ? '' : 'row-unread' %>">
+                <td class="cell-name">
+                  <div class="message-from">
+                    <span class="message-name">
+                      <% if (!msg.isRead) { %><i class="unread-dot"></i><% } %><%= msg.messageName %>
+                    </span>
+                    <span class="message-email"><%= msg.messageEmail %></span>
+                  </div>
+                </td>
+                <td class="cell-message" title="<%= msg.messageText %>"><%= msg.messageText %></td>
+                <td><%= formatMsgDate(msg.createdAt) %></td>
+                <td>
+                  <span class="status-pill <%= msg.isRead ? 'ok' : 'warn' %>"><%= msg.isRead ? 'Read' : 'New' %></span>
+                </td>
+                <td>
+                  <% if (!msg.isRead) { %>
+                  <button type="button" class="mark-read-btn" data-id="<%= msg._id %>">Mark as read</button>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+          <% if (!messages.length) { %>
+          <div class="empty-state">No messages yet.</div>
           <% } %>
         </div>
       </div>

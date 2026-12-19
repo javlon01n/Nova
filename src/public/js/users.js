@@ -30,4 +30,26 @@ $(function () {
 
         });
     });
+
+    $(".mark-read-btn").on("click", function () {
+        const btn = $(this),
+         id = btn.data("id");
+
+        axios
+        .post(`/admin/message/${id}/read`)
+        .then((response) => {
+            const result = response.data;
+            if (result.data) {
+                const row = btn.closest("tr");
+                row.removeClass("row-unread");
+                row.find(".unread-dot").remove();
+                row.find(".status-pill").removeClass("warn").addClass("ok").text("Read");
+                btn.remove();
+            } else alert("Message update failed!");
+        })
+        .catch((err) => {
+            console.log(err);
+            alert("Message update failed!");
+        });
+    });
 });

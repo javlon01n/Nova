@@ -9,11 +9,15 @@
         <span class="brand-mark">NOVA</span>
       </a>
       <div class="links">
-        <a href="/admin/">Home</a>
         <a href="/admin/product/all" class="active">Catalog</a>
+        <a href="/admin/order/all">Orders</a>
         <a href="/admin/user/all">Members</a>
       </div>
       <div class="links account-cluster">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <a href="/admin/logout" class="danger" onclick="return confirm('Do you want to logout?')">Logout</a>
       </div>
     </div>
@@ -49,6 +53,16 @@
                 total: groups[size].reduce((sum, v) => sum + (v.stock || 0), 0),
               }));
           };
+
+          const statusLabel = { PROCESS: 'Active', PAUSE: 'Paused', DELETE: 'Deleted' };
+          const statusPillClass = { PROCESS: 'ok', PAUSE: 'warn', DELETE: 'danger' };
+          const collectionOptions = [
+            ['MAN', 'Men'], ['WOMAN', 'Women'], ['KIDS', 'Kids'],
+            ['NEW_ARRIVALS', 'New Arrivals'], ['SALE', 'Sale'],
+          ];
+          const categoryOptions = [
+            ['CLOTHING', 'Clothing'], ['SHOES', 'Shoes'], ['BAGS', 'Bags'], ['ACCESSORIES', 'Accessories'],
+          ];
         %>
         <div class="page-banner">
           <div class="page-banner-text">
@@ -72,10 +86,62 @@
           <button class="btn-pill accent" id="process-btn">+ New product</button>
         </div>
 
+        <div class="panel filter-toolbar">
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="productSearchInput" placeholder="Search products..." />
+          </div>
+          <select class="toolbar-select" id="filterCollection">
+            <option value="">All Collections</option>
+            <% collectionOptions.forEach(([val, label]) => { %>
+            <option value="<%= val %>"><%= label %></option>
+            <% }) %>
+          </select>
+          <select class="toolbar-select" id="filterCategory">
+            <option value="">All Categories</option>
+            <% categoryOptions.forEach(([val, label]) => { %>
+            <option value="<%= val %>"><%= label %></option>
+            <% }) %>
+          </select>
+          <select class="toolbar-select" id="filterStatus">
+            <option value="">All Status</option>
+            <option value="PROCESS">Active</option>
+            <option value="PAUSE">Paused</option>
+            <option value="DELETE">Deleted</option>
+          </select>
+          <button type="button" class="btn-pill ghost more-filters-btn" id="moreFiltersBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            More Filters
+          </button>
+          <div class="more-filters-row" id="moreFiltersRow" hidden>
+            <label for="sortSelect">Sort by</label>
+            <select class="toolbar-select" id="sortSelect">
+              <option value="">Default order</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="stock-asc">Stock: Low to High</option>
+              <option value="stock-desc">Stock: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bulk-action-bar" id="bulkActionBar" hidden>
+          <div class="bulk-info">
+            <span class="bulk-count"><span id="bulkSelectedCount">0</span> selected</span>
+            <button type="button" class="bulk-select-all-link" id="bulkSelectAllAcrossBtn" hidden>Select all <span id="bulkTotalCount"></span> products</button>
+          </div>
+          <div class="bulk-actions">
+            <button type="button" class="btn-pill ghost" id="bulkActivateBtn">Set Active</button>
+            <button type="button" class="btn-pill ghost" id="bulkPauseBtn">Pause</button>
+            <button type="button" class="btn-pill danger" id="bulkDeleteBtn">Delete</button>
+          </div>
+        </div>
+
         <div class="panel table-panel">
           <table class="table table-bordered table-hover">
             <thead>
               <tr>
+                <th scope="col" class="cell-check"><input type="checkbox" id="selectAllCheckbox" aria-label="Select all products" /></th>
                 <th scope="col">#</th>
                 <th scope="col">Product</th>
                 <th scope="col">Collection</th>
@@ -84,15 +150,39 @@
                 <th scope="col">Price</th>
                 <th scope="col">Stock</th>
                 <th scope="col">Status</th>
+                <th scope="col" class="cell-action-head"></th>
               </tr>
             </thead>
             <!--  LOOP PRODUCTS: START  -->
-            <tbody>
+            <tbody id="productsTableBody">
             <% products.map((value, key)  => { %>
-              <tr>
+              <tr
+                class="product-row"
+                data-id="<%= value._id %>"
+                data-name="<%= value.productName.toLowerCase() %>"
+                data-desc="<%= (value.productDesc || '').toLowerCase() %>"
+                data-collection="<%= value.productCollection %>"
+                data-category="<%= value.productCategory || 'CLOTHING' %>"
+                data-status="<%= value.productStatus %>"
+                data-price="<%= value.productPrice %>"
+                data-stock="<%= value.productLeftCount %>"
+              >
+              <td class="cell-check"><input type="checkbox" class="row-check" aria-label="Select product" /></td>
               <td><%= key +1 %></td>
-              <td class="cell-name"><%=value.productName %></td>
-              <td><span class="collection-pill"><%=value.productCollection %></span></td>
+              <td class="cell-name">
+                <div class="product-cell">
+                  <% if (value.productImages && value.productImages[0]) { %>
+                  <img class="product-thumb" src="/<%= value.productImages[0] %>" alt="" />
+                  <% } else { %>
+                  <div class="product-thumb placeholder"></div>
+                  <% } %>
+                  <div class="product-info">
+                    <span class="product-name"><%= value.productName %></span>
+                    <span class="product-desc" title="<%= value.productDesc %>"><%= value.productDesc %></span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="collection-pill <%= value.productCollection.toLowerCase() %>"><%=value.productCollection %></span></td>
               <td><span class="category-pill"><%=value.productCategory || 'CLOTHING' %></span></td>
               <td>
                 <div class="size-group-list">
@@ -124,14 +214,19 @@
                 </div>
               </td>
               <td>
-                <select
-                 class="spec-select new-product-status"
-                 id="<%= value._id %>"
-                 >
-                  <option value="PAUSE" <%= value.productStatus === 'PAUSE' ?  'selected': '' %> >PAUSE</option>
-                  <option value="PROCESS" <%= value.productStatus === 'PROCESS' ?  'selected': '' %> >PROCESS</option>
-                  <option value="DELETE" <%= value.productStatus === 'DELETE' ?  'selected': '' %> >DELETE</option>
-                </select>
+                <span class="status-pill <%= statusPillClass[value.productStatus] || 'warn' %>"><%= statusLabel[value.productStatus] || value.productStatus %></span>
+              </td>
+              <td class="cell-action">
+                <div class="action-menu">
+                  <button type="button" class="kebab-btn" aria-label="Product actions">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                  </button>
+                  <div class="action-dropdown">
+                    <button type="button" class="action-item status-action" data-status="PROCESS">Set Active</button>
+                    <button type="button" class="action-item status-action" data-status="PAUSE">Pause</button>
+                    <button type="button" class="action-item status-action danger" data-status="DELETE">Delete</button>
+                  </div>
+                </div>
               </td>
               </tr>
             <% }) %>
@@ -141,6 +236,22 @@
           <div class="empty-state">No products yet — create the first one below.</div>
           <% } %>
         </div>
+
+        <% if (products.length) { %>
+        <div class="pagination-bar">
+          <div class="pagination-info">
+            Showing <span id="pageRangeStart">1</span>–<span id="pageRangeEnd">1</span> of <span id="pageTotalCount"><%= products.length %></span> products
+          </div>
+          <div class="pagination-controls">
+            <select class="toolbar-select" id="perPageSelect">
+              <option value="10">10 per page</option>
+              <option value="25">25 per page</option>
+              <option value="50">50 per page</option>
+            </select>
+            <div class="page-buttons" id="pageButtons"></div>
+          </div>
+        </div>
+        <% } %>
 
         <form
           onsubmit="return validateForm()"

@@ -1,0 +1,180 @@
+<%- include('includes/header') %>
+
+<link rel="stylesheet" type="text/css" href="/css/orders.css?v=<%= assetVersion %>" />
+
+<body>
+  <div class="orders-container">
+    <div class="admin-nav">
+      <a class="brand" href="/admin">
+        <span class="brand-mark">NOVA</span>
+      </a>
+      <div class="links">
+        <a href="/admin/product/all">Catalog</a>
+        <a href="/admin/order/all" class="active">Orders</a>
+        <a href="/admin/user/all">Members</a>
+      </div>
+      <div class="links account-cluster">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a href="/admin/logout" class="danger" onclick="return confirm('Do you want to logout?')">Logout</a>
+      </div>
+    </div>
+
+    <div class="orders-frame">
+      <div class="board">
+        <%
+          const formatDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+          const formatDateTime = (d) => new Date(d).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+          const soldRows = [];
+          const returnedRows = [];
+          let totalRevenue = 0;
+
+          orders.forEach((order) => {
+            const customer = (order.memberData && order.memberData[0]) || null;
+            if (order.orderStatus === 'PROCESS' || order.orderStatus === 'FINISH') {
+              totalRevenue += order.orderTotal || 0;
+            }
+            (order.orderItems || []).forEach((item) => {
+              const product = (order.productData || []).find((p) => String(p._id) === String(item.productId));
+              const isReturned = item.itemStatus === 'CANCEL';
+              const row = { order, item, product, customer, isReturned };
+              if (isReturned) returnedRows.push(row);
+              // a returned item was still originally sold — it stays in the sold list,
+              // just struck through, instead of disappearing from the sales history
+              if (order.orderStatus === 'PROCESS' || order.orderStatus === 'FINISH') {
+                soldRows.push(row);
+              }
+            });
+          });
+
+          // a return isn't kept revenue — back its line value out of the order's total
+          returnedRows.forEach((row) => {
+            if (row.order.orderStatus === 'PROCESS' || row.order.orderStatus === 'FINISH') {
+              totalRevenue -= row.item.itemPrice * row.item.itemQuantity;
+            }
+          });
+
+          const soldUnitsTotal = soldRows
+            .filter((r) => !r.isReturned)
+            .reduce((sum, r) => sum + (r.item.itemQuantity || 0), 0);
+          const orderStatusLabel = { PROCESS: 'Processing', FINISH: 'Finished' };
+          const orderStatusClass = { PROCESS: 'warn', FINISH: 'ok' };
+        %>
+        <div class="page-banner">
+          <div class="page-banner-text">
+            <span class="eyebrow-lbl">Sales</span>
+            <h1 class="banner-title">Orders</h1>
+          </div>
+          <div class="page-banner-stats">
+            <div class="mini-stat">
+              <span class="mini-num"><%= orders.length %></span>
+              <span class="mini-label">Total orders</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-num"><%= soldUnitsTotal %></span>
+              <span class="mini-label">Items sold</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-num"><%= returnedRows.length %></span>
+              <span class="mini-label">Returned</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-num">$<%= totalRevenue.toFixed(2) %></span>
+              <span class="mini-label">Revenue</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2 class="page-title small">Sold products</h2>
+        </div>
+        <div class="panel table-panel">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Size / Color</th>
+                <th scope="col">Qty</th>
+                <th scope="col">Price</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Date</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+            <% soldRows.forEach((row) => { %>
+              <tr class="<%= row.isReturned ? 'row-returned' : '' %>">
+                <td class="cell-name">
+                  <div class="product-cell">
+                    <% if (row.product && row.product.productImages && row.product.productImages[0]) { %>
+                      <img class="product-thumb" src="/<%= row.product.productImages[0] %>" />
+                    <% } %>
+                    <span><%= row.product ? row.product.productName : 'Deleted product' %></span>
+                    <% if (row.isReturned) { %><span class="returned-tag">Returned</span><% } %>
+                  </div>
+                </td>
+                <td><span class="variant-group"><span class="variant-tag"><%= row.item.productSize %></span><span class="variant-tag"><%= row.item.productColor %></span></span></td>
+                <td><%= row.item.itemQuantity %></td>
+                <td class="cell-price">$<%= (row.item.itemPrice * row.item.itemQuantity).toFixed(2) %></td>
+                <td><%= row.customer ? row.customer.memberNick : '—' %></td>
+                <td class="cell-datetime"><%= formatDateTime(row.item.createdAt) %></td>
+                <td><span class="status-pill <%= orderStatusClass[row.order.orderStatus] || 'warn' %>"><%= orderStatusLabel[row.order.orderStatus] || row.order.orderStatus %></span></td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+          <% if (!soldRows.length) { %>
+          <div class="empty-state">No sold items yet.</div>
+          <% } %>
+        </div>
+
+        <div class="section-head">
+          <h2 class="page-title small">Returned products</h2>
+        </div>
+        <div class="panel table-panel">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col">Size / Color</th>
+                <th scope="col">Qty</th>
+                <th scope="col">Price</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+            <% returnedRows.forEach((row) => { %>
+              <tr>
+                <td class="cell-name">
+                  <div class="product-cell">
+                    <% if (row.product && row.product.productImages && row.product.productImages[0]) { %>
+                      <img class="product-thumb" src="/<%= row.product.productImages[0] %>" />
+                    <% } %>
+                    <span><%= row.product ? row.product.productName : 'Deleted product' %></span>
+                  </div>
+                </td>
+                <td><span class="variant-group"><span class="variant-tag"><%= row.item.productSize %></span><span class="variant-tag"><%= row.item.productColor %></span></span></td>
+                <td><%= row.item.itemQuantity %></td>
+                <td class="cell-price">$<%= (row.item.itemPrice * row.item.itemQuantity).toFixed(2) %></td>
+                <td><%= row.customer ? row.customer.memberNick : '—' %></td>
+                <td class="cell-reason"><%= row.item.itemCancelReason || '—' %></td>
+                <td class="cell-datetime"><%= formatDateTime(row.item.updatedAt) %></td>
+              </tr>
+            <% }) %>
+            </tbody>
+          </table>
+          <% if (!returnedRows.length) { %>
+          <div class="empty-state">No returns yet.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+<%- include('includes/footer') %>
