@@ -1,0 +1,27 @@
+# NOVA backend on the VPS.
+# Start / update:  docker compose up -d --build
+# Logs:            docker compose logs -f api
+#
+# Secrets live in .env next to this file (never in git). See .env.production.example.
+# Port is bound to 127.0.0.1 only: only Nginx on this server can reach it.
+
+services:
+  api:
+    build: .
+    image: nova-backend:latest
+    container_name: nova-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3003"
+      TRUST_PROXY: "1"
+    ports:
+      - "127.0.0.1:3010:3003"
+    volumes:
+      - ./uploads:/app/uploads
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

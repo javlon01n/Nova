@@ -1,4 +1,5 @@
 node_modules
 description
-
 .env
+dist
+.DS_Store

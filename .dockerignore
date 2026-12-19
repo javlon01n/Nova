@@ -1,0 +1,12 @@
+node_modules
+dist
+uploads
+.env
+.env.*
+.git
+.claude
+*.md
+.DS_Store
+docker-compose.yml
+Dockerfile
+deploy.sh
