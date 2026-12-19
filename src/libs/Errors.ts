@@ -30,6 +30,7 @@ export enum Message {
     NOT_ALLOWED = "This action is not allowed!",
 
     NO_VARIANTS = "Product requires at least one size/color variant!",
+    DUPLICATE_VARIANT = "The same size and color is added twice, merge them into one row!",
     OUT_OF_STOCK = "Selected size/color is out of stock!",
 }
 

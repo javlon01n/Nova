@@ -129,6 +129,7 @@ public async createNewProduct(input: ProductInput): Promise<Product> {
     try {
         if (!input.productVariants?.length)
             throw new Errors(HttpCode.BAD_REQUEST, Message.NO_VARIANTS);
+        assertNoDuplicateVariants(input.productVariants);
 
         (input as ProductInput & { productLeftCount: number }).productLeftCount =
             sumVariantStock(input.productVariants);
@@ -148,6 +149,7 @@ public async updateChosenProduct(
 ): Promise<Product> {
     // stringni object idga o'tkazamiz
     id = shapeIntoMongooseObjectId(id);
+    if (input.productVariants) assertNoDuplicateVariants(input.productVariants);
     if (input.productVariants)
         (input as ProductUpdateInput & { productLeftCount: number }).productLeftCount =
             sumVariantStock(input.productVariants);
@@ -207,6 +209,17 @@ public async restoreVariantStock(
         )
         .exec();
 }
+}
+
+// bitta mahsulotda bir xil o'lcham + rang faqat bir marta bo'lishi kerak:
+// sotuvda stock faqat birinchi mos qatordan ayiriladi, takror qator "yolg'on" qoldiq ko'rsatadi
+function assertNoDuplicateVariants(variants: ProductVariant[]): void {
+    const seen = new Set<string>();
+    for (const variant of variants) {
+        const key = `${variant.size}|${String(variant.color ?? "").trim().toLowerCase()}`;
+        if (seen.has(key)) throw new Errors(HttpCode.BAD_REQUEST, Message.DUPLICATE_VARIANT);
+        seen.add(key);
+    }
 }
 
 function sumVariantStock(variants: ProductVariant[]): number {

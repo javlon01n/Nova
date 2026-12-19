@@ -457,6 +457,19 @@ function validateForm() {
         return false;
     }
 
+    // bir xil o'lcham + rang ikki marta kiritilmasin (aks holda stock noto'g'ri ko'rinadi)
+    const seenVariants = {};
+    const duplicate = variants.find((v) => {
+        const key = `${v.size}|${v.color.trim().toLowerCase()}`;
+        if (seenVariants[key]) return true;
+        seenVariants[key] = true;
+        return false;
+    });
+    if (duplicate) {
+        alert(`"${duplicate.size} / ${duplicate.color}" is added twice. Merge them into one row and put the total stock there.`);
+        return false;
+    }
+
     // hard-blocked, not just a dismissible warning: every product that ended up stuck at
     // 0 stock in the database got there because an admin clicked through a "save anyway?"
     // confirm dialog here — removing the bypass removes the entire failure mode
